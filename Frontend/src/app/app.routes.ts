@@ -2,6 +2,7 @@
 import { Routes } from '@angular/router';
 
 import { Login } from './pages/login/login';
+
 import { Dashboard } from './pages-superadmin/dashboard/dashboard';
 import { CarrerasPagina } from './pages-superadmin/carreras/carreras';
 import { UsuariosPagina } from './pages-superadmin/usuarios/usuarios';
@@ -11,6 +12,12 @@ import { CiclosPagina } from './pages-superadmin/ciclos/ciclos';
 import { DashboardAdmin } from './pages-admin/dashboard/dashboard';
 import { CursosPagina } from './pages-admin/cursos/cursos';
 import { SeccionesPagina } from './pages-admin/secciones/secciones';
+import { CurriculosPagina } from './pages-admin/curriculos/curriculos';
+import { EmpleadosPagina } from './pages-admin/empleados/empleados';
+import { AsignacionesPagina } from './pages-admin/asignaciones/asignaciones';
+import { TarifasActividadesPagina } from './pages-admin/tarifas-actividades/tarifas-actividades';
+
+import { DashboardSecretaria } from './pages-secretaria/dashboard/dashboard';
 
 import { authGuard } from './guards/auth-guard';
 
@@ -19,6 +26,7 @@ export const routes: Routes = [
     path: 'login',
     component: Login
   },
+
   {
     path: 'superadmin',
     component: Dashboard,
@@ -49,6 +57,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { roles: ['SUPER_ADMIN'] }
   },
+
   {
     path: 'admin',
     component: DashboardAdmin,
@@ -68,8 +77,44 @@ export const routes: Routes = [
     data: { roles: ['ADMIN', 'SUPER_ADMIN'] }
   },
   {
+    path: 'admin/curriculos',
+    component: CurriculosPagina,
+    canActivate: [authGuard],
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] }
+  },
+  {
+    path: 'admin/empleados',
+    component: EmpleadosPagina,
+    canActivate: [authGuard],
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] }
+  },
+  {
+    path: 'admin/asignaciones',
+    component: AsignacionesPagina,
+    canActivate: [authGuard],
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] }
+  },
+  {
+    path: 'admin/tarifas-actividades',
+    component: TarifasActividadesPagina,
+    canActivate: [authGuard],
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] }
+  },
+
+  {
+    path: 'secretaria',
+    component: DashboardSecretaria,
+    canActivate: [authGuard],
+    data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] }
+  },
+
+  {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full'
+  },
+  {
+    path: '**',
+    redirectTo: 'login'
   }
 ];

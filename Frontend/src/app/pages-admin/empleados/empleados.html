@@ -1,0 +1,316 @@
+
+<div class="container mt-4">
+  <a routerLink="/admin" class="btn btn-outline-secondary mb-3"> Volver al inicio </a>
+
+  <h3>Administración de Empleados</h3>
+  <p class="text-muted">Registra empleados y sus cuentas de acceso al sistema.</p>
+  <hr />
+
+  <div *ngIf="mensaje" class="alert alert-success">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="mb-3">
+        {{ idEditar === 0 ? 'Nuevo empleado' : 'Editar empleado' }}
+      </h5>
+
+      <form (ngSubmit)="guardar()">
+        <h6>Datos del empleado</h6>
+        <hr />
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Nombres</label>
+            <input
+              type="text"
+              class="form-control"
+              name="nombres"
+              [(ngModel)]="nombres"
+              maxlength="80"
+              required
+            />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Apellidos</label>
+            <input
+              type="text"
+              class="form-control"
+              name="apellidos"
+              [(ngModel)]="apellidos"
+              maxlength="80"
+              required
+            />
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">DPI</label>
+            <input
+              type="text"
+              class="form-control"
+              name="dpi"
+              [(ngModel)]="dpi"
+              maxlength="13"
+              required
+            />
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Fecha de nacimiento</label>
+            <input
+              type="date"
+              class="form-control"
+              name="fechaNacimiento"
+              [(ngModel)]="fechaNacimiento"
+              required
+            />
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Teléfono</label>
+            <input
+              type="text"
+              class="form-control"
+              name="telefono"
+              [(ngModel)]="telefono"
+              maxlength="15"
+            />
+          </div>
+
+          <div class="col-md-12 mb-3">
+            <label class="form-label">Dirección</label>
+            <input
+              type="text"
+              class="form-control"
+              name="direccion"
+              [(ngModel)]="direccion"
+              maxlength="200"
+            />
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Puesto</label>
+            <select class="form-select" name="puesto" [(ngModel)]="puesto" required>
+              <option value="">Selecciona un puesto</option>
+              <option *ngFor="let opcion of puestos" [value]="opcion">
+                {{ opcion }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Fecha de contratación</label>
+            <input
+              type="date"
+              class="form-control"
+              name="fechaContratacion"
+              [(ngModel)]="fechaContratacion"
+              required
+            />
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Salario (Q)</label>
+            <input
+              type="number"
+              class="form-control"
+              name="salario"
+              [(ngModel)]="salario"
+              min="0"
+              step="0.01"
+              required
+            />
+          </div>
+        </div>
+
+        <div *ngIf="idEditar === 0">
+          <hr />
+          <h6>Datos de acceso al sistema</h6>
+
+          <div *ngIf="puesto === 'Limpieza'" class="form-check mb-3">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              id="crearCuenta"
+              name="crearCuenta"
+              [(ngModel)]="crearCuenta"
+            />
+
+            <label class="form-check-label" for="crearCuenta">
+              Crear también una cuenta de acceso
+            </label>
+          </div>
+
+          <div *ngIf="necesitaCuenta()" class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Usuario</label>
+              <input
+                type="text"
+                class="form-control"
+                name="username"
+                [(ngModel)]="username"
+                maxlength="50"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Correo</label>
+              <input
+                type="email"
+                class="form-control"
+                name="correo"
+                [(ngModel)]="correo"
+                maxlength="100"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Contraseña</label>
+              <input
+                type="password"
+                class="form-control"
+                name="password"
+                [(ngModel)]="password"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="idEditar !== 0" class="alert alert-info">
+          Aquí se editan los datos del empleado. La cuenta de acceso existente se conserva.
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="guardando">
+          {{
+            guardando
+              ? 'Guardando...'
+              : idEditar === 0
+                ? 'Registrar empleado'
+                : 'Actualizar empleado'
+          }}
+        </button>
+
+        <button
+          *ngIf="idEditar !== 0"
+          type="button"
+          class="btn btn-secondary ms-2"
+          [disabled]="guardando"
+          (click)="limpiar()"
+        >
+          Cancelar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Empleados registrados</h5>
+
+  <p *ngIf="cargando" class="text-muted">Cargando empleados...</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>DPI</th>
+          <th>Puesto</th>
+          <th>Salario</th>
+          <th>Cuenta</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let empleado of empleados">
+          <td>{{ empleado.idEmpleado }}</td>
+          <td>{{ empleado.nombres }} {{ empleado.apellidos }}</td>
+          <td>{{ empleado.dpi }}</td>
+          <td>{{ empleado.puesto }}</td>
+
+          <td>Q {{ empleado.salario | number: '1.2-2' }}</td>
+
+          <td>
+            {{ empleado.idUsuario !== null ? 'Asignada' : 'Sin cuenta' }}
+          </td>
+
+          <td>
+            <span
+              class="badge"
+              [ngClass]="empleado.estado === 'ACTIVO' ? 'bg-success' : 'bg-secondary'"
+            >
+              {{ empleado.estado }}
+            </span>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="btn btn-sm btn-warning me-2"
+              [disabled]="guardando"
+              (click)="seleccionar(empleado)"
+            >
+              Editar
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-sm"
+              [disabled]="guardando"
+              [ngClass]="empleado.estado === 'ACTIVO' ? 'btn-danger' : 'btn-success'"
+              (click)="cambiarEstado(empleado)"
+            >
+              {{ empleado.estado === 'ACTIVO' ? 'Desactivar' : 'Activar' }}
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && empleados.length === 0">
+          <td colspan="8" class="text-center text-muted">No hay empleados registrados</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div
+    class="d-flex justify-content-between align-items-center mt-3 mb-4"
+    *ngIf="total > 0"
+  >
+    <span class="text-muted">
+      Página {{ pagina }} de {{ totalPaginas }} ({{ total }} empleados)
+    </span>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargando || pagina === 1"
+        (click)="cambiarPagina(pagina - 1)"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando || pagina === totalPaginas"
+        (click)="cambiarPagina(pagina + 1)"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+</div>

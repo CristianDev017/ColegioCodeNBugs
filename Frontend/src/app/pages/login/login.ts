@@ -1,3 +1,4 @@
+
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -11,6 +12,7 @@ import { Auth } from '../../services/auth';
   templateUrl: './login.html',
 })
 export class Login {
+
   usuario = '';
   password = '';
   error = '';
@@ -38,7 +40,10 @@ export class Login {
     this.ingresando = true;
     this.detector.detectChanges();
 
-    this.auth.login(this.usuario.trim(), this.password).subscribe({
+    this.auth.login(
+      this.usuario.trim(),
+      this.password
+    ).subscribe({
       next: (res) => {
         this.ingresando = false;
 
@@ -47,10 +52,16 @@ export class Login {
 
         if (res.rol === 'SUPER_ADMIN') {
           this.router.navigate(['/superadmin']);
+
         } else if (res.rol === 'ADMIN') {
           this.router.navigate(['/admin']);
+
+        } else if (res.rol === 'SECRETARIA') {
+          this.router.navigate(['/secretaria']);
+
         } else {
-          this.error = 'Este rol todavía no tiene una pantalla disponible';
+          this.error =
+            'Este rol todavía no tiene una pantalla disponible';
         }
 
         this.detector.detectChanges();
@@ -61,7 +72,8 @@ export class Login {
         if (e.status === 401) {
           this.error = 'Correo o contraseña incorrectos';
         } else {
-          this.error = 'No se pudo iniciar sesión. Inténtalo nuevamente';
+          this.error =
+            'No se pudo iniciar sesión. Inténtalo nuevamente';
         }
 
         this.detector.detectChanges();

@@ -1,0 +1,311 @@
+
+<div class="container mt-4">
+
+  <a routerLink="/admin" class="btn btn-outline-secondary mb-3">
+    Volver al inicio
+  </a>
+
+  <h3>Administracion de Curriculos</h3>
+
+  <p class="text-muted">
+    Organiza los cursos correspondientes a cada grado y ciclo escolar.
+  </p>
+
+  <hr>
+
+  <div *ngIf="mensaje" class="alert alert-success">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+
+      <h5>Nuevo curriculo</h5>
+
+      <form (ngSubmit)="crearCurriculo()">
+
+        <div class="row">
+
+          <div class="col-md-5 mb-3">
+            <label class="form-label">Ciclo escolar</label>
+
+            <select
+              class="form-select"
+              name="idCiclo"
+              [(ngModel)]="idCiclo"
+              (ngModelChange)="cambiarCiclo()"
+              required>
+
+              <option [ngValue]="0">
+                Selecciona un ciclo
+              </option>
+
+              <option
+                *ngFor="let ciclo of ciclosDisponibles()"
+                [ngValue]="ciclo.idCiclo">
+                {{ ciclo.anio }}
+              </option>
+
+            </select>
+          </div>
+
+          <div class="col-md-7 mb-3">
+            <label class="form-label">Grado</label>
+
+            <select
+              class="form-select"
+              name="idGrado"
+              [(ngModel)]="idGrado"
+              [disabled]="idCiclo === 0"
+              required>
+
+              <option [ngValue]="0">
+                Selecciona un grado
+              </option>
+
+              <option
+                *ngFor="let opcion of gradosDisponibles()"
+                [ngValue]="opcion.idGrado">
+
+                {{ opcion.nivel }} -
+                {{ opcion.grado }}
+                {{ opcion.carrera ? '(' + opcion.carrera + ')' : '' }}
+
+              </option>
+            </select>
+          </div>
+
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="guardando">
+          {{ guardando ? 'Guardando...' : 'Crear curriculo' }}
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Curriculos registrados</h5>
+
+  <p *ngIf="cargando" class="text-muted">
+    Cargando curriculos...
+  </p>
+
+  <div class="table-responsive mb-3">
+    <table class="table table-striped align-middle">
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Ciclo</th>
+          <th>Nivel</th>
+          <th>Grado</th>
+          <th>Carrera</th>
+          <th>Estado ciclo</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let curriculo of curriculos">
+          <td>{{ curriculo.idCurriculo }}</td>
+          <td>{{ curriculo.anio }}</td>
+          <td>{{ curriculo.nivel }}</td>
+          <td>{{ curriculo.grado }}</td>
+          <td>{{ curriculo.carrera || 'No aplica' }}</td>
+
+          <td>
+            <span class="badge bg-secondary">
+              {{ curriculo.estadoCiclo }}
+            </span>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="btn btn-sm btn-primary"
+              [disabled]="guardando"
+              (click)="seleccionarCurriculo(curriculo)">
+              Ver cursos
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && curriculos.length === 0">
+          <td colspan="7" class="text-center text-muted">
+            No hay curriculos registrados
+          </td>
+        </tr>
+      </tbody>
+
+    </table>
+  </div>
+
+  <div
+    *ngIf="total > 0"
+    class="d-flex justify-content-between align-items-center mb-4">
+
+    <span class="text-muted">
+      Página {{ pagina }} de {{ totalPaginas }}
+      ({{ total }} currículos)
+    </span>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargando || pagina === 1"
+        (click)="cambiarPagina(pagina - 1)">
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando || pagina === totalPaginas"
+        (click)="cambiarPagina(pagina + 1)">
+        Siguiente
+      </button>
+    </div>
+  </div>
+
+  <div
+    class="card mb-4"
+    *ngIf="curriculoSeleccionado() as seleccionado">
+
+    <div class="card-body">
+
+      <h5>Cursos del curriculo</h5>
+
+      <p class="text-muted">
+        {{ seleccionado.anio }} -
+        {{ seleccionado.nivel }} -
+        {{ seleccionado.grado }}
+        {{ seleccionado.carrera ? '(' + seleccionado.carrera + ')' : '' }}
+      </p>
+
+      <hr>
+
+      <form (ngSubmit)="agregarCurso()">
+
+        <div class="row align-items-end">
+
+          <div class="col-md-9 mb-3">
+            <label class="form-label">Agregar curso</label>
+
+            <select
+              class="form-select"
+              name="idCurso"
+              [(ngModel)]="idCurso"
+              [disabled]="guardando || cargandoCursos"
+              required>
+
+              <option [ngValue]="0">
+                Selecciona un curso
+              </option>
+
+              <option
+                *ngFor="let curso of cursosParaAgregar()"
+                [ngValue]="curso.idCurso">
+                {{ curso.nombre }}
+              </option>
+
+            </select>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <button
+              type="submit"
+              class="btn btn-success w-100"
+              [disabled]="guardando || cargandoCursos || idCurso === 0">
+              Agregar curso
+            </button>
+          </div>
+
+        </div>
+      </form>
+
+      <h6 class="mt-3">Cursos asignados</h6>
+
+      <p *ngIf="cargandoCursos" class="text-muted">
+        Cargando cursos...
+      </p>
+
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Curso</th>
+              <th>Descripcion</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let curso of cursosAsignados">
+              <td>{{ curso.idCurso }}</td>
+              <td>{{ curso.nombre }}</td>
+              <td>{{ curso.descripcion || 'Sin descripcion' }}</td>
+
+              <td>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-danger"
+                  [disabled]="guardando || cargandoCursos"
+                  (click)="quitarCurso(curso)">
+                  Quitar
+                </button>
+              </td>
+            </tr>
+
+            <tr *ngIf="!cargandoCursos && cursosAsignados.length === 0">
+              <td colspan="4" class="text-center text-muted">
+                Este curriculo todavia no tiene cursos asignados
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+      </div>
+
+      <div
+        *ngIf="totalCursos > 0"
+        class="d-flex justify-content-between align-items-center mt-3">
+
+        <span class="text-muted">
+          Página {{ paginaCursos }} de {{ totalPaginasCursos }}
+          ({{ totalCursos }} cursos)
+        </span>
+
+        <div>
+          <button
+            type="button"
+            class="btn btn-outline-secondary me-2"
+            [disabled]="cargandoCursos || paginaCursos === 1"
+            (click)="cambiarPaginaCursos(paginaCursos - 1)">
+            Anterior
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            [disabled]="cargandoCursos || paginaCursos === totalPaginasCursos"
+            (click)="cambiarPaginaCursos(paginaCursos + 1)">
+            Siguiente
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

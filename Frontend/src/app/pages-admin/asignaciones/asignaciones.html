@@ -1,0 +1,242 @@
+
+<div class="container mt-4">
+
+  <a routerLink="/admin" class="btn btn-outline-secondary mb-3">
+    Volver al inicio
+  </a>
+
+  <h3>Administración de Asignaciones</h3>
+  <p class="text-muted">
+    Asigna maestros a los cursos y secciones del colegio.
+  </p>
+
+  <hr>
+
+  <div *ngIf="mensaje" class="alert alert-success">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+
+      <h5 class="mb-3">
+        {{ idEditar === 0 ? 'Nueva asignación' : 'Editar asignación' }}
+      </h5>
+
+      <form (ngSubmit)="guardar()">
+
+        <div class="row">
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Maestro</label>
+
+            <select
+              class="form-select"
+              name="idEmpleado"
+              [(ngModel)]="idEmpleado"
+              required>
+
+              <option [ngValue]="0">
+                Selecciona un maestro
+              </option>
+
+              <option
+                *ngFor="let maestro of maestros"
+                [ngValue]="maestro.idEmpleado">
+
+                {{ maestro.nombres }} {{ maestro.apellidos }}
+
+              </option>
+
+            </select>
+          </div>
+
+          <div class="col-md-5 mb-3">
+            <label class="form-label">Curso</label>
+
+            <select
+              class="form-select"
+              name="idCurriculoCurso"
+              [(ngModel)]="idCurriculoCurso"
+              (ngModelChange)="cambiarCurso()"
+              required>
+
+              <option [ngValue]="0">
+                Selecciona un curso
+              </option>
+
+              <option
+                *ngFor="let curso of cursos"
+                [ngValue]="curso.idCurriculoCurso">
+
+                {{ curso.anio }} -
+                {{ curso.nivel }} -
+                {{ curso.grado }} -
+                {{ curso.curso }}
+                {{ curso.carrera ? '(' + curso.carrera + ')' : '' }}
+
+              </option>
+
+            </select>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Sección</label>
+
+            <select
+              class="form-select"
+              name="idSeccion"
+              [(ngModel)]="idSeccion"
+              [disabled]="idCurriculoCurso === 0"
+              required>
+
+              <option [ngValue]="0">
+                Selecciona una sección
+              </option>
+
+              <option
+                *ngFor="let seccion of seccionesDisponibles()"
+                [ngValue]="seccion.idSeccion">
+
+                {{ seccion.nombre }}
+
+              </option>
+
+            </select>
+          </div>
+
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="guardando">
+
+          {{ guardando ? 'Guardando...' :
+             (idEditar === 0 ? 'Guardar' : 'Actualizar') }}
+
+        </button>
+
+        <button
+          *ngIf="idEditar !== 0"
+          type="button"
+          class="btn btn-secondary ms-2"
+          [disabled]="guardando"
+          (click)="limpiar()">
+
+          Cancelar
+
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+
+  <h5 class="mb-3">Asignaciones registradas</h5>
+
+  <p *ngIf="cargando" class="text-muted">
+    Cargando asignaciones...
+  </p>
+
+  <div class="table-responsive">
+
+    <table class="table table-striped align-middle">
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Ciclo</th>
+          <th>Maestro</th>
+          <th>Nivel</th>
+          <th>Grado</th>
+          <th>Sección</th>
+          <th>Curso</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let asignacion of asignaciones">
+
+          <td>{{ asignacion.idAsignacion }}</td>
+          <td>{{ asignacion.anio }}</td>
+          <td>{{ asignacion.maestro }}</td>
+          <td>{{ asignacion.nivel }}</td>
+
+          <td>
+            {{ asignacion.grado }}
+            {{ asignacion.carrera ? '(' + asignacion.carrera + ')' : '' }}
+          </td>
+
+          <td>{{ asignacion.seccion }}</td>
+          <td>{{ asignacion.curso }}</td>
+
+          <td>
+
+            <button
+              type="button"
+              class="btn btn-sm btn-warning me-2"
+              [disabled]="guardando"
+              (click)="seleccionar(asignacion)">
+              Editar
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-sm btn-danger"
+              [disabled]="guardando"
+              (click)="eliminar(asignacion)">
+              Eliminar
+            </button>
+
+          </td>
+
+        </tr>
+
+        <tr *ngIf="!cargando && asignaciones.length === 0">
+          <td colspan="8" class="text-center text-muted">
+            No hay asignaciones registradas
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+  </div>
+
+  <div
+    *ngIf="total > 0"
+    class="d-flex justify-content-between align-items-center mt-3 mb-4">
+
+    <span class="text-muted">
+      Página {{ pagina }} de {{ totalPaginas }}
+      ({{ total }} asignaciones)
+    </span>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargando || pagina === 1"
+        (click)="cambiarPagina(pagina - 1)">
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando || pagina === totalPaginas"
+        (click)="cambiarPagina(pagina + 1)">
+        Siguiente
+      </button>
+    </div>
+
+  </div>
+
+</div>

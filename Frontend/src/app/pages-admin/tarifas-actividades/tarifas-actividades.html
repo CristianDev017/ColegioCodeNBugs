@@ -1,0 +1,383 @@
+
+<div class="container mt-4">
+
+  <a routerLink="/admin" class="btn btn-outline-secondary mb-3">
+    Volver al inicio
+  </a>
+
+  <h3>Administración de Tarifas y Actividades</h3>
+  <hr>
+
+  <h4 class="mt-4 mb-3">Tarifas</h4>
+
+  <div *ngIf="mensajeTarifa" class="alert alert-success">
+    {{ mensajeTarifa }}
+  </div>
+
+  <div *ngIf="errorTarifa" class="alert alert-danger">
+    {{ errorTarifa }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+
+      <h5 class="mb-3">
+        {{ idTarifaEditar === 0 ? 'Nueva tarifa' : 'Editar tarifa' }}
+      </h5>
+
+      <form (ngSubmit)="guardarTarifa()">
+        <div class="row">
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Ciclo escolar</label>
+            <select
+              class="form-select"
+              name="idCiclo"
+              [(ngModel)]="idCiclo"
+              (ngModelChange)="cambiarCiclo()"
+              required>
+
+              <option [ngValue]="0">Selecciona un ciclo</option>
+
+              <option
+                *ngFor="let ciclo of ciclosDisponibles()"
+                [ngValue]="ciclo.idCiclo">
+                {{ ciclo.anio }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Grado</label>
+            <select
+              class="form-select"
+              name="idGrado"
+              [(ngModel)]="idGrado"
+              [disabled]="idCiclo === 0"
+              required>
+
+              <option [ngValue]="0">Selecciona un grado</option>
+
+              <option
+                *ngFor="let opcion of gradosDisponibles()"
+                [ngValue]="opcion.idGrado">
+                {{ opcion.nivel }} -
+                {{ opcion.grado }}
+                {{ opcion.carrera ? '(' + opcion.carrera + ')' : '' }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Inscripción (Q)</label>
+            <input
+              type="number"
+              class="form-control"
+              name="montoInscripcion"
+              [(ngModel)]="montoInscripcion"
+              min="0"
+              step="0.01"
+              required>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Mensualidad (Q)</label>
+            <input
+              type="number"
+              class="form-control"
+              name="montoMensualidad"
+              [(ngModel)]="montoMensualidad"
+              min="0"
+              step="0.01"
+              required>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Día de vencimiento</label>
+            <input
+              type="number"
+              class="form-control"
+              name="diaVencimiento"
+              [(ngModel)]="diaVencimiento"
+              min="1"
+              max="31"
+              required>
+          </div>
+
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="guardandoTarifa">
+
+          {{ guardandoTarifa ? 'Guardando...' :
+             (idTarifaEditar === 0 ? 'Guardar tarifa' : 'Actualizar tarifa') }}
+        </button>
+
+        <button
+          *ngIf="idTarifaEditar !== 0"
+          type="button"
+          class="btn btn-secondary ms-2"
+          [disabled]="guardandoTarifa"
+          (click)="limpiarTarifa()">
+          Cancelar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Tarifas registradas</h5>
+
+  <p *ngIf="cargandoTarifas" class="text-muted">
+    Cargando tarifas...
+  </p>
+
+  <div class="table-responsive mb-3">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Ciclo</th>
+          <th>Nivel</th>
+          <th>Grado</th>
+          <th>Carrera</th>
+          <th>Inscripción</th>
+          <th>Mensualidad</th>
+          <th>Vencimiento</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let tarifa of tarifas">
+          <td>{{ tarifa.idTarifa }}</td>
+          <td>{{ tarifa.anio }}</td>
+          <td>{{ tarifa.nivel }}</td>
+          <td>{{ tarifa.grado }}</td>
+          <td>{{ tarifa.carrera || 'No aplica' }}</td>
+          <td>Q {{ tarifa.montoInscripcion | number:'1.2-2' }}</td>
+          <td>Q {{ tarifa.montoMensualidad | number:'1.2-2' }}</td>
+          <td>Día {{ tarifa.diaVencimiento }}</td>
+
+          <td>
+            <button
+              type="button"
+              class="btn btn-sm btn-warning"
+              [disabled]="guardandoTarifa"
+              (click)="seleccionarTarifa(tarifa)">
+              Editar
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargandoTarifas && tarifas.length === 0">
+          <td colspan="9" class="text-center text-muted">
+            No hay tarifas registradas
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div
+    *ngIf="totalTarifas > 0"
+    class="d-flex justify-content-between align-items-center mb-5">
+
+    <span class="text-muted">
+      Página {{ paginaTarifas }} de {{ totalPaginasTarifas }}
+      ({{ totalTarifas }} tarifas)
+    </span>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargandoTarifas || paginaTarifas === 1"
+        (click)="cambiarPaginaTarifas(paginaTarifas - 1)">
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargandoTarifas || paginaTarifas === totalPaginasTarifas"
+        (click)="cambiarPaginaTarifas(paginaTarifas + 1)">
+        Siguiente
+      </button>
+    </div>
+  </div>
+
+  <hr>
+
+  <h4 class="mt-4 mb-3">Actividades extracurriculares</h4>
+
+  <div *ngIf="mensajeActividad" class="alert alert-success">
+    {{ mensajeActividad }}
+  </div>
+
+  <div *ngIf="errorActividad" class="alert alert-danger">
+    {{ errorActividad }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+
+      <h5 class="mb-3">
+        {{ idActividadEditar === 0 ? 'Nueva actividad' : 'Editar actividad' }}
+      </h5>
+
+      <form (ngSubmit)="guardarActividad()">
+        <div class="row">
+
+          <div class="col-md-5 mb-3">
+            <label class="form-label">Nombre</label>
+            <input
+              type="text"
+              class="form-control"
+              name="nombreActividad"
+              [(ngModel)]="nombreActividad"
+              maxlength="100"
+              required>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Costo (Q)</label>
+            <input
+              type="number"
+              class="form-control"
+              name="costoActividad"
+              [(ngModel)]="costoActividad"
+              min="0"
+              step="0.01"
+              required>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Cupo</label>
+            <input
+              type="number"
+              class="form-control"
+              name="cupoActividad"
+              [(ngModel)]="cupoActividad"
+              min="1"
+              required>
+          </div>
+
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="guardandoActividad">
+
+          {{ guardandoActividad ? 'Guardando...' :
+             (idActividadEditar === 0 ? 'Guardar actividad' : 'Actualizar actividad') }}
+        </button>
+
+        <button
+          *ngIf="idActividadEditar !== 0"
+          type="button"
+          class="btn btn-secondary ms-2"
+          [disabled]="guardandoActividad"
+          (click)="limpiarActividad()">
+          Cancelar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Actividades registradas</h5>
+
+  <p *ngIf="cargandoActividades" class="text-muted">
+    Cargando actividades...
+  </p>
+
+  <div class="table-responsive mb-3">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Actividad</th>
+          <th>Costo</th>
+          <th>Cupo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let actividad of actividades">
+          <td>{{ actividad.idActividad }}</td>
+          <td>{{ actividad.nombre }}</td>
+          <td>Q {{ actividad.costo | number:'1.2-2' }}</td>
+          <td>{{ actividad.cupoTotal }}</td>
+
+          <td>
+            <span
+              class="badge"
+              [ngClass]="actividad.activo ? 'bg-success' : 'bg-secondary'">
+              {{ actividad.activo ? 'Activa' : 'Inactiva' }}
+            </span>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="btn btn-sm btn-warning me-2"
+              [disabled]="guardandoActividad"
+              (click)="seleccionarActividad(actividad)">
+              Editar
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-sm"
+              [disabled]="guardandoActividad"
+              [ngClass]="actividad.activo ? 'btn-danger' : 'btn-success'"
+              (click)="cambiarEstadoActividad(actividad)">
+
+              {{ actividad.activo ? 'Desactivar' : 'Activar' }}
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargandoActividades && actividades.length === 0">
+          <td colspan="6" class="text-center text-muted">
+            No hay actividades registradas
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div
+    *ngIf="totalActividades > 0"
+    class="d-flex justify-content-between align-items-center mb-5">
+
+    <span class="text-muted">
+      Página {{ paginaActividades }} de {{ totalPaginasActividades }}
+      ({{ totalActividades }} actividades)
+    </span>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargandoActividades || paginaActividades === 1"
+        (click)="cambiarPaginaActividades(paginaActividades - 1)">
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargandoActividades ||
+                    paginaActividades === totalPaginasActividades"
+        (click)="cambiarPaginaActividades(paginaActividades + 1)">
+        Siguiente
+      </button>
+    </div>
+  </div>
+
+</div>

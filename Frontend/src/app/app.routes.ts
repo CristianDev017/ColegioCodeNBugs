@@ -18,6 +18,8 @@ import { AsignacionesPagina } from './pages-admin/asignaciones/asignaciones';
 import { TarifasActividadesPagina } from './pages-admin/tarifas-actividades/tarifas-actividades';
 
 import { DashboardSecretaria } from './pages-secretaria/dashboard/dashboard';
+import { EstudiantesPagina } from './pages-secretaria/estudiantes/estudiantes';
+import { InscripcionesPagina } from './pages-secretaria/inscripciones/inscripciones';
 
 import { authGuard } from './guards/auth-guard';
 
@@ -104,6 +106,20 @@ export const routes: Routes = [
   {
     path: 'secretaria',
     component: DashboardSecretaria,
+    canActivate: [authGuard],
+    data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] }
+  },
+
+    {
+    path: 'secretaria/estudiantes',
+    component: EstudiantesPagina,
+    canActivate: [authGuard],
+    data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] }
+  },
+  
+    {
+    path: 'secretaria/inscripciones',
+    component: InscripcionesPagina,
     canActivate: [authGuard],
     data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] }
   },

@@ -1,0 +1,409 @@
+<div class="container mt-4">
+  <a routerLink="/secretaria" class="btn btn-outline-secondary mb-3"> Volver al inicio </a>
+
+  <h3>Administración de Estudiantes</h3>
+  <p class="text-muted">Registra estudiantes con su ficha médica y su encargado.</p>
+  <hr />
+
+  <div *ngIf="mensaje" class="alert alert-success">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="mb-3">
+        {{ idEditar === 0 ? 'Nuevo estudiante' : 'Editar estudiante' }}
+      </h5>
+
+      <form (ngSubmit)="guardar()">
+        <h6>Datos del estudiante</h6>
+        <hr />
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Nombres</label>
+            <input
+              type="text"
+              class="form-control"
+              name="nombres"
+              [(ngModel)]="nombres"
+              maxlength="80"
+              required
+            />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Apellidos</label>
+            <input
+              type="text"
+              class="form-control"
+              name="apellidos"
+              [(ngModel)]="apellidos"
+              maxlength="80"
+              required
+            />
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">DPI</label>
+            <input
+              type="text"
+              class="form-control"
+              name="dpi"
+              [(ngModel)]="dpi"
+              (keypress)="soloDigitos($event)"
+              maxlength="13"
+            />
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Fecha de nacimiento</label>
+            <input
+              type="date"
+              class="form-control"
+              name="fechaNacimiento"
+              [(ngModel)]="fechaNacimiento"
+              [max]="hoy"
+              required
+            />
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Género</label>
+            <select class="form-select" name="genero" [(ngModel)]="genero" required>
+              <option value="">Selecciona el género</option>
+              <option value="M">Masculino</option>
+              <option value="F">Femenino</option>
+            </select>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Dirección</label>
+            <input
+              type="text"
+              class="form-control"
+              name="direccion"
+              [(ngModel)]="direccion"
+              maxlength="200"
+            />
+          </div>
+
+          <div class="col-md-6 mb-3" *ngIf="idEditar === 0">
+            <label class="form-label">Correo</label>
+            <input
+              type="email"
+              class="form-control"
+              name="correo"
+              [(ngModel)]="correo"
+              maxlength="100"
+              autocomplete="off"
+              required
+            />
+          </div>
+        </div>
+
+        <h6>Ficha médica</h6>
+        <hr />
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Alergias</label>
+            <input
+              type="text"
+              class="form-control"
+              name="alergias"
+              [(ngModel)]="alergias"
+            />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Condiciones médicas</label>
+            <input
+              type="text"
+              class="form-control"
+              name="condiciones"
+              [(ngModel)]="condiciones"
+            />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Contacto de emergencia</label>
+            <input
+              type="text"
+              class="form-control"
+              name="contactoEmergencia"
+              [(ngModel)]="contactoEmergencia"
+              maxlength="100"
+              required
+            />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Teléfono de emergencia</label>
+            <input
+              type="text"
+              class="form-control"
+              name="telefonoEmergencia"
+              [(ngModel)]="telefonoEmergencia"
+              (keypress)="soloDigitos($event)"
+              maxlength="15"
+              required
+            />
+          </div>
+        </div>
+
+        <div *ngIf="idEditar === 0">
+          <h6>Encargado principal</h6>
+          <hr />
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Nombres</label>
+              <input
+                type="text"
+                class="form-control"
+                name="encargadoNombres"
+                [(ngModel)]="encargadoNombres"
+                maxlength="80"
+                required
+              />
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Apellidos</label>
+              <input
+                type="text"
+                class="form-control"
+                name="encargadoApellidos"
+                [(ngModel)]="encargadoApellidos"
+                maxlength="80"
+                required
+              />
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label class="form-label">DPI</label>
+              <input
+                type="text"
+                class="form-control"
+                name="encargadoDpi"
+                [(ngModel)]="encargadoDpi"
+                (keypress)="soloDigitos($event)"
+                maxlength="13"
+                required
+              />
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Teléfono</label>
+              <input
+                type="text"
+                class="form-control"
+                name="encargadoTelefono"
+                [(ngModel)]="encargadoTelefono"
+                (keypress)="soloDigitos($event)"
+                maxlength="15"
+                required
+              />
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Parentesco</label>
+              <input
+                type="text"
+                class="form-control"
+                name="encargadoParentesco"
+                [(ngModel)]="encargadoParentesco"
+                maxlength="30"
+                required
+              />
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Correo</label>
+              <input
+                type="email"
+                class="form-control"
+                name="encargadoCorreo"
+                [(ngModel)]="encargadoCorreo"
+                maxlength="100"
+              />
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Dirección</label>
+              <input
+                type="text"
+                class="form-control"
+                name="encargadoDireccion"
+                [(ngModel)]="encargadoDireccion"
+                maxlength="200"
+              />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="guardando">
+          {{
+            guardando
+              ? 'Guardando...'
+              : idEditar === 0
+                ? 'Registrar estudiante'
+                : 'Actualizar estudiante'
+          }}
+        </button>
+
+        <button
+          *ngIf="idEditar !== 0"
+          type="button"
+          class="btn btn-secondary ms-2"
+          [disabled]="guardando"
+          (click)="limpiar()"
+        >
+          Cancelar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Estudiantes registrados</h5>
+
+  <form class="d-flex gap-2 mb-3" (ngSubmit)="buscarEstudiantes()">
+    <input
+      type="text"
+      class="form-control"
+      name="buscar"
+      [(ngModel)]="buscar"
+      placeholder="Nombre, carné o DPI"
+      maxlength="80"
+    />
+    <button type="submit" class="btn btn-primary" [disabled]="cargando">Buscar</button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      [disabled]="cargando"
+      (click)="limpiarBusqueda()"
+    >
+      Limpiar
+    </button>
+  </form>
+
+  <p *ngIf="cargando" class="text-muted">Cargando estudiantes...</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Carné</th>
+          <th>Nombre</th>
+          <th>DPI</th>
+          <th>Género</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let estudiante of estudiantes">
+          <td>{{ estudiante.carnet }}</td>
+          <td>{{ estudiante.nombres }} {{ estudiante.apellidos }}</td>
+          <td>{{ estudiante.dpi || 'Sin DPI' }}</td>
+          <td>{{ estudiante.genero === 'M' ? 'Masculino' : 'Femenino' }}</td>
+
+          <td>
+            <span
+              class="badge"
+              [ngClass]="
+                estudiante.estado === 'ACTIVO'
+                  ? 'bg-success'
+                  : estudiante.estado === 'GRADUADO'
+                    ? 'bg-primary'
+                    : 'bg-secondary'
+              "
+            >
+              {{ estudiante.estado }}
+            </span>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="btn btn-sm btn-warning me-2"
+              [disabled]="guardando"
+              (click)="seleccionar(estudiante)"
+            >
+              Editar
+            </button>
+
+            <button
+              *ngIf="estudiante.estado === 'ACTIVO'"
+              type="button"
+              class="btn btn-sm btn-primary me-2"
+              [disabled]="guardando"
+              (click)="cambiarEstado(estudiante, 'GRADUADO')"
+            >
+              Graduar
+            </button>
+
+            <button
+              *ngIf="estudiante.estado === 'ACTIVO'"
+              type="button"
+              class="btn btn-sm btn-danger"
+              [disabled]="guardando"
+              (click)="cambiarEstado(estudiante, 'INACTIVO')"
+            >
+              Desactivar
+            </button>
+
+            <button
+              *ngIf="estudiante.estado !== 'ACTIVO'"
+              type="button"
+              class="btn btn-sm btn-success"
+              [disabled]="guardando"
+              (click)="cambiarEstado(estudiante, 'ACTIVO')"
+            >
+              Activar
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && estudiantes.length === 0">
+          <td colspan="6" class="text-center text-muted">No hay estudiantes registrados</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div
+    class="d-flex justify-content-between align-items-center mt-3 mb-4"
+    *ngIf="total > 0"
+  >
+    <span class="text-muted">
+      Página {{ pagina }} de {{ totalPaginas }} ({{ total }} estudiantes)
+    </span>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargando || pagina === 1"
+        (click)="cambiarPagina(pagina - 1)"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando || pagina === totalPaginas"
+        (click)="cambiarPagina(pagina + 1)"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+</div>

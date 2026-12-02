@@ -1,0 +1,225 @@
+<div class="container mt-4">
+  <a routerLink="/secretaria" class="btn btn-outline-secondary mb-3"> Volver al inicio </a>
+
+  <h3>Administración de Inscripciones</h3>
+  <p class="text-muted">Inscribe estudiantes en los grados y secciones del ciclo escolar.</p>
+  <hr />
+
+  <div *ngIf="mensaje" class="alert alert-success">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="mb-3">
+        {{ idEditar === 0 ? 'Nueva inscripción' : 'Cambiar de sección' }}
+      </h5>
+
+      <form (ngSubmit)="guardar()">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Sección</label>
+            <select
+              class="form-select"
+              name="idSeccion"
+              [(ngModel)]="idSeccion"
+              (ngModelChange)="cambioSeccion()"
+              required
+            >
+              <option [ngValue]="0">Selecciona una sección</option>
+              <option
+                *ngFor="let s of seccionesDisponibles"
+                [ngValue]="s.idSeccion"
+                [disabled]="s.inscritos >= s.cupo"
+              >
+                {{ s.anio }} - {{ s.nivel }} - {{ s.grado }}
+                {{ s.carrera ? '(' + s.carrera + ')' : '' }}
+                - Sección {{ s.seccion }} ({{ s.inscritos }}/{{ s.cupo }})
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-6 mb-3" *ngIf="idEditar === 0">
+            <label class="form-label">Estudiante</label>
+            <select class="form-select" name="carnet" [(ngModel)]="carnet" required>
+              <option value="">Selecciona un estudiante</option>
+              <option *ngFor="let e of estudiantes" [value]="e.carnet">
+                {{ e.carnet }} - {{ e.nombre }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-6 mb-3" *ngIf="idEditar !== 0">
+            <label class="form-label">Estudiante</label>
+            <input
+              type="text"
+              class="form-control"
+              name="estudianteEditar"
+              [ngModel]="estudianteEditar"
+              disabled
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="guardando">
+          {{
+            guardando
+              ? 'Guardando...'
+              : idEditar === 0
+                ? 'Inscribir estudiante'
+                : 'Cambiar sección'
+          }}
+        </button>
+
+        <button
+          *ngIf="idEditar !== 0"
+          type="button"
+          class="btn btn-secondary ms-2"
+          [disabled]="guardando"
+          (click)="limpiar()"
+        >
+          Cancelar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Inscripciones registradas</h5>
+
+  <form class="d-flex gap-2 mb-3" (ngSubmit)="buscarInscripciones()">
+    <input
+      type="text"
+      class="form-control"
+      name="buscar"
+      [(ngModel)]="buscar"
+      placeholder="Nombre o carné"
+      maxlength="80"
+    />
+    <button type="submit" class="btn btn-primary" [disabled]="cargando">Buscar</button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      [disabled]="cargando"
+      (click)="limpiarBusqueda()"
+    >
+      Limpiar
+    </button>
+  </form>
+
+  <p *ngIf="cargando" class="text-muted">Cargando inscripciones...</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Carné</th>
+          <th>Estudiante</th>
+          <th>Ciclo</th>
+          <th>Grado</th>
+          <th>Sección</th>
+          <th>Fecha</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let inscripcion of inscripciones">
+          <td>{{ inscripcion.carnet }}</td>
+          <td>{{ inscripcion.estudiante }}</td>
+          <td>{{ inscripcion.anio }}</td>
+          <td>
+            {{ inscripcion.nivel }} - {{ inscripcion.grado }}
+            {{ inscripcion.carrera ? '(' + inscripcion.carrera + ')' : '' }}
+          </td>
+          <td>{{ inscripcion.seccion }}</td>
+          <td>{{ inscripcion.fechaInscripcion }}</td>
+
+          <td>
+            <span
+              class="badge"
+              [ngClass]="inscripcion.estado === 'ACTIVA' ? 'bg-success' : 'bg-secondary'"
+            >
+              {{ inscripcion.estado }}
+            </span>
+          </td>
+
+          <td>
+            <div *ngIf="inscripcion.estadoCiclo !== 'CERRADO'">
+              <button
+                *ngIf="inscripcion.estado === 'ACTIVA'"
+                type="button"
+                class="btn btn-sm btn-warning me-2"
+                [disabled]="guardando"
+                (click)="seleccionar(inscripcion)"
+              >
+                Cambiar sección
+              </button>
+
+              <button
+                *ngIf="inscripcion.estado === 'ACTIVA'"
+                type="button"
+                class="btn btn-sm btn-danger"
+                [disabled]="guardando"
+                (click)="cambiarEstado(inscripcion, 'RETIRADA')"
+              >
+                Retirar
+              </button>
+
+              <button
+                *ngIf="inscripcion.estado === 'RETIRADA'"
+                type="button"
+                class="btn btn-sm btn-success"
+                [disabled]="guardando"
+                (click)="cambiarEstado(inscripcion, 'ACTIVA')"
+              >
+                Reactivar
+              </button>
+            </div>
+
+            <span *ngIf="inscripcion.estadoCiclo === 'CERRADO'" class="text-muted">
+              Ciclo cerrado
+            </span>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && inscripciones.length === 0">
+          <td colspan="8" class="text-center text-muted">No hay inscripciones registradas</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div
+    class="d-flex justify-content-between align-items-center mt-3 mb-4"
+    *ngIf="total > 0"
+  >
+    <span class="text-muted">
+      Página {{ pagina }} de {{ totalPaginas }} ({{ total }} inscripciones)
+    </span>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargando || pagina === 1"
+        (click)="cambiarPagina(pagina - 1)"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando || pagina === totalPaginas"
+        (click)="cambiarPagina(pagina + 1)"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+</div>

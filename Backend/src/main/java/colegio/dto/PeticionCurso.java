@@ -23,7 +23,7 @@ public class PeticionCurso {
 
         nombre = nombre.trim();
 
-        if (nombre.length() > 100) {
+        if (nombre.length() > 50) {
             throw new DatosInvalidosException("El nombre no puede superar 100 caracteres");
         }
 

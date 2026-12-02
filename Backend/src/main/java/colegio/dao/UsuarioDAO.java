@@ -1,4 +1,3 @@
-
 package colegio.dao;
 
 import colegio.conexion.Conexion;
@@ -7,6 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -147,6 +147,27 @@ public class UsuarioDAO {
             ps.setString(4, password);
             ps.executeUpdate();
         }
+    }
+
+    public int crear(Connection con, int idRol, String username, String correo, String password)
+            throws SQLException {
+        String sql = "INSERT INTO usuario (id_rol, username, correo, password) VALUES (?, ?, ?, ?)";
+
+        try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setInt(1, idRol);
+            ps.setString(2, username);
+            ps.setString(3, correo);
+            ps.setString(4, password);
+            ps.executeUpdate();
+
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        }
+
+        throw new SQLException("No se pudo obtener el ID del usuario");
     }
 
     public boolean editar(int idUsuario, int idRol, String username, String correo) throws SQLException {

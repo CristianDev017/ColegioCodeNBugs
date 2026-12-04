@@ -1,4 +1,3 @@
-
 import { Routes } from '@angular/router';
 
 import { Login } from './pages/login/login';
@@ -20,117 +19,140 @@ import { TarifasActividadesPagina } from './pages-admin/tarifas-actividades/tari
 import { DashboardSecretaria } from './pages-secretaria/dashboard/dashboard';
 import { EstudiantesPagina } from './pages-secretaria/estudiantes/estudiantes';
 import { InscripcionesPagina } from './pages-secretaria/inscripciones/inscripciones';
+import { PagosPagina } from './pages-secretaria/pagos/pagos';
+import { ComprobantesPagina } from './pages-secretaria/comprobantes/comprobantes';
+import { SolvenciasPagina } from './pages-secretaria/solvencias/solvencias';
 
 import { authGuard } from './guards/auth-guard';
 
 export const routes: Routes = [
+  // LOGIN
   {
     path: 'login',
-    component: Login
+    component: Login,
   },
 
+  // MODULO SUPERADMIN
   {
     path: 'superadmin',
     component: Dashboard,
     canActivate: [authGuard],
-    data: { roles: ['SUPER_ADMIN'] }
+    data: { roles: ['SUPER_ADMIN'] },
   },
   {
     path: 'superadmin/carreras',
     component: CarrerasPagina,
     canActivate: [authGuard],
-    data: { roles: ['SUPER_ADMIN'] }
+    data: { roles: ['SUPER_ADMIN'] },
   },
   {
     path: 'superadmin/usuarios',
     component: UsuariosPagina,
     canActivate: [authGuard],
-    data: { roles: ['SUPER_ADMIN'] }
+    data: { roles: ['SUPER_ADMIN'] },
   },
   {
     path: 'superadmin/grados',
     component: GradosPagina,
     canActivate: [authGuard],
-    data: { roles: ['SUPER_ADMIN'] }
+    data: { roles: ['SUPER_ADMIN'] },
   },
   {
     path: 'superadmin/ciclos',
     component: CiclosPagina,
     canActivate: [authGuard],
-    data: { roles: ['SUPER_ADMIN'] }
+    data: { roles: ['SUPER_ADMIN'] },
   },
 
+  // MODULO ADMIN
   {
     path: 'admin',
     component: DashboardAdmin,
     canActivate: [authGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN'] }
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
   },
   {
     path: 'admin/cursos',
     component: CursosPagina,
     canActivate: [authGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN'] }
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
   },
   {
     path: 'admin/secciones',
     component: SeccionesPagina,
     canActivate: [authGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN'] }
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
   },
   {
     path: 'admin/curriculos',
     component: CurriculosPagina,
     canActivate: [authGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN'] }
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
   },
   {
     path: 'admin/empleados',
     component: EmpleadosPagina,
     canActivate: [authGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN'] }
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
   },
   {
     path: 'admin/asignaciones',
     component: AsignacionesPagina,
     canActivate: [authGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN'] }
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
   },
   {
     path: 'admin/tarifas-actividades',
     component: TarifasActividadesPagina,
     canActivate: [authGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN'] }
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
   },
 
+  // MODULO SECRETARIA
   {
     path: 'secretaria',
     component: DashboardSecretaria,
     canActivate: [authGuard],
-    data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] }
+    data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] },
   },
-
-    {
+  {
     path: 'secretaria/estudiantes',
     component: EstudiantesPagina,
     canActivate: [authGuard],
-    data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] }
+    data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] },
   },
-  
-    {
+  {
     path: 'secretaria/inscripciones',
     component: InscripcionesPagina,
     canActivate: [authGuard],
-    data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] }
+    data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'secretaria/pagos',
+    component: PagosPagina,
+    canActivate: [authGuard],
+    data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'secretaria/comprobantes',
+    component: ComprobantesPagina,
+    canActivate: [authGuard],
+    data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'secretaria/solvencias',
+    component: SolvenciasPagina,
+    canActivate: [authGuard],
+    data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] },
   },
 
   {
     path: '',
     redirectTo: 'login',
-    pathMatch: 'full'
+    pathMatch: 'full',
   },
   {
     path: '**',
-    redirectTo: 'login'
-  }
+    redirectTo: 'login',
+  },
 ];

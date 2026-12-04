@@ -1,0 +1,209 @@
+<div class="container mt-4">
+  <a routerLink="/secretaria" class="btn btn-outline-secondary mb-3"> Volver al inicio </a>
+
+  <h3>Administración de Solvencias</h3>
+  <p class="text-muted">Consulta el estado de cuenta de los estudiantes y genera su solvencia.</p>
+  <hr />
+
+  <div *ngIf="mensaje" class="alert alert-success">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="card mb-4" *ngIf="solvencia">
+    <div class="card-body">
+      <h5 class="mb-3">Solvencia No. {{ solvencia.idSolvencia }}</h5>
+
+      <div class="row">
+        <div class="col-md-4 mb-2"><b>Fecha de emisión:</b> {{ fechaHora(solvencia.fechaEmision) }}</div>
+        <div class="col-md-4 mb-2"><b>Carné:</b> {{ solvencia.carnet }}</div>
+        <div class="col-md-4 mb-2"><b>Estudiante:</b> {{ solvencia.estudiante }}</div>
+        <div class="col-md-4 mb-2"><b>Ciclo escolar:</b> {{ solvencia.anio }}</div>
+        <div class="col-md-4 mb-2"><b>Grado:</b> {{ solvencia.grado }}</div>
+        <div class="col-md-4 mb-2"><b>Sección:</b> {{ solvencia.seccion }}</div>
+      </div>
+
+      <button type="button" class="btn btn-primary me-2" (click)="imprimir()">Imprimir</button>
+      <button type="button" class="btn btn-secondary" (click)="cerrarSolvencia()">Cerrar</button>
+    </div>
+  </div>
+
+  <div class="card mb-4" *ngIf="cuenta">
+    <div class="card-body">
+      <h5 class="mb-3">Estado de cuenta</h5>
+
+      <div class="row">
+        <div class="col-md-4 mb-2"><b>Carné:</b> {{ cuenta.carnet }}</div>
+        <div class="col-md-4 mb-2"><b>Estudiante:</b> {{ cuenta.estudiante }}</div>
+        <div class="col-md-4 mb-2"><b>Ciclo escolar:</b> {{ cuenta.anio }}</div>
+        <div class="col-md-4 mb-2"><b>Grado:</b> {{ cuenta.grado }}</div>
+        <div class="col-md-4 mb-2"><b>Sección:</b> {{ cuenta.seccion }}</div>
+        <div class="col-md-4 mb-2"><b>Estado:</b> {{ estado(cuenta) }}</div>
+      </div>
+
+      <div *ngIf="cuenta.sinTarifa" class="mt-3">
+        El grado no tiene tarifa en este ciclo escolar.
+      </div>
+
+      <div *ngIf="!cuenta.sinTarifa" class="mt-3">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr>
+              <th>Concepto</th>
+              <th>Monto</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngIf="cuenta.inscripcionPendiente > 0">
+              <td>Inscripción</td>
+              <td>Q{{ cuenta.inscripcionPendiente | number: '1.2-2' }}</td>
+            </tr>
+
+            <tr *ngFor="let mes of cuenta.mesesPendientes">
+              <td>Mensualidad - {{ nombreMes(mes) }}</td>
+              <td>Q{{ cuenta.montoMensualidad | number: '1.2-2' }}</td>
+            </tr>
+
+            <tr *ngIf="cuenta.saldo === 0">
+              <td colspan="2" class="text-center text-muted">No tiene pagos pendientes</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h5>Saldo pendiente: Q{{ cuenta.saldo | number: '1.2-2' }}</h5>
+      </div>
+
+      <button
+        *ngIf="cuenta.solvente"
+        type="button"
+        class="btn btn-success me-2 mt-2"
+        [disabled]="guardando"
+        (click)="generar(cuenta)"
+      >
+        {{ guardando ? 'Generando...' : 'Generar solvencia' }}
+      </button>
+
+      <button type="button" class="btn btn-secondary mt-2" (click)="cerrarCuenta()">Cerrar</button>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Estudiantes inscritos</h5>
+
+  <form class="d-flex gap-2 mb-3" (ngSubmit)="buscarCuentas()">
+    <input
+      type="text"
+      class="form-control"
+      name="buscar"
+      [(ngModel)]="buscar"
+      placeholder="Nombre o carné"
+      maxlength="80"
+    />
+    <button type="submit" class="btn btn-primary" [disabled]="cargando">Buscar</button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      [disabled]="cargando"
+      (click)="limpiarBusqueda()"
+    >
+      Limpiar
+    </button>
+  </form>
+
+  <p *ngIf="cargando" class="text-muted">Cargando estados de cuenta...</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Carné</th>
+          <th>Estudiante</th>
+          <th>Ciclo</th>
+          <th>Grado</th>
+          <th>Saldo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let c of cuentas">
+          <td>{{ c.carnet }}</td>
+          <td>{{ c.estudiante }}</td>
+          <td>{{ c.anio }}</td>
+          <td>{{ c.grado }} {{ c.seccion }}</td>
+          <td>
+            <span *ngIf="!c.sinTarifa">Q{{ c.saldo | number: '1.2-2' }}</span>
+            <span *ngIf="c.sinTarifa" class="text-muted">-</span>
+          </td>
+
+          <td>
+            <span
+              class="badge"
+              [ngClass]="
+                c.sinTarifa ? 'bg-secondary' : c.solvente ? 'bg-success' : 'bg-danger'
+              "
+            >
+              {{ estado(c) }}
+            </span>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="btn btn-sm btn-primary"
+              (click)="verCuenta(c)"
+            >
+              Estado de cuenta
+            </button>
+
+            <button
+              *ngIf="c.idSolvencia"
+              type="button"
+              class="btn btn-sm btn-success ms-2"
+              (click)="verSolvencia(c)"
+            >
+              Ver solvencia
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && cuentas.length === 0">
+          <td colspan="7" class="text-center text-muted">No hay estudiantes inscritos</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div
+    class="d-flex justify-content-between align-items-center mt-3 mb-4"
+    *ngIf="total > 0"
+  >
+    <span class="text-muted">
+      Página {{ pagina }} de {{ totalPaginas }} ({{ total }} inscripciones)
+    </span>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargando || pagina === 1"
+        (click)="cambiarPagina(pagina - 1)"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando || pagina === totalPaginas"
+        (click)="cambiarPagina(pagina + 1)"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+</div>

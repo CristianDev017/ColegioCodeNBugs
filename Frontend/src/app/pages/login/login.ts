@@ -1,4 +1,3 @@
-
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -58,6 +57,9 @@ export class Login {
 
         } else if (res.rol === 'SECRETARIA') {
           this.router.navigate(['/secretaria']);
+
+        } else if (res.rol === 'MAESTRO') {
+          this.router.navigate(['/maestro']);
 
         } else {
           this.error =

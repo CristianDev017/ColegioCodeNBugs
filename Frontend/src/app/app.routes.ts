@@ -23,6 +23,11 @@ import { PagosPagina } from './pages-secretaria/pagos/pagos';
 import { ComprobantesPagina } from './pages-secretaria/comprobantes/comprobantes';
 import { SolvenciasPagina } from './pages-secretaria/solvencias/solvencias';
 
+import { DashboardMaestro } from './pages-maestro/dashboard/dashboard';
+import { MisCursosPagina } from './pages-maestro/mis-cursos/mis-cursos';
+import { AsistenciaPagina } from './pages-maestro/asistencia/asistencia';
+import { ActividadesMaestroPagina } from './pages-maestro/actividades/actividades';
+
 import { authGuard } from './guards/auth-guard';
 
 export const routes: Routes = [
@@ -144,6 +149,32 @@ export const routes: Routes = [
     component: SolvenciasPagina,
     canActivate: [authGuard],
     data: { roles: ['SECRETARIA', 'SUPER_ADMIN'] },
+  },
+
+  // MODULO MAESTRO
+  {
+    path: 'maestro',
+    component: DashboardMaestro,
+    canActivate: [authGuard],
+    data: { roles: ['MAESTRO', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'maestro/cursos',
+    component: MisCursosPagina,
+    canActivate: [authGuard],
+    data: { roles: ['MAESTRO', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'maestro/asistencia',
+    component: AsistenciaPagina,
+    canActivate: [authGuard],
+    data: { roles: ['MAESTRO', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'maestro/actividades',
+    component: ActividadesMaestroPagina,
+    canActivate: [authGuard],
+    data: { roles: ['MAESTRO', 'SUPER_ADMIN'] },
   },
 
   {

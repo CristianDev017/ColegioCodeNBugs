@@ -1,0 +1,183 @@
+<div class="container mt-4">
+  <a routerLink="/maestro" class="btn btn-outline-secondary mb-3"> Volver al inicio </a>
+
+  <h3>Actividades</h3>
+  <p class="text-muted">Define las actividades de cada curso y su porcentaje de la nota.</p>
+  <hr />
+
+  <div *ngIf="mensaje" class="alert alert-success">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="mb-3">
+        <label class="form-label">Curso</label>
+        <select
+          class="form-select"
+          name="idAsignacion"
+          [(ngModel)]="idAsignacion"
+          (change)="cambioCurso()"
+        >
+          <option [ngValue]="0">Selecciona el curso</option>
+          <option *ngFor="let c of cursos" [ngValue]="c.idAsignacion">
+            {{ c.curso }} - {{ c.grado }} {{ c.seccion }} ({{ c.anio }})
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="idAsignacion > 0">
+
+    <div class="card mb-4">
+      <div class="card-body">
+        <h5 class="mb-3">
+          {{ idEditar === 0 ? 'Nueva actividad' : 'Editar actividad' }}
+        </h5>
+
+        <form (ngSubmit)="guardar()">
+          <div class="row">
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Nombre</label>
+              <input
+                type="text"
+                class="form-control"
+                name="nombre"
+                [(ngModel)]="nombre"
+                maxlength="60"
+                required
+              />
+            </div>
+
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Porcentaje (%)</label>
+              <input
+                type="number"
+                class="form-control"
+                name="porcentaje"
+                [(ngModel)]="porcentaje"
+                min="0.01"
+                max="100"
+                step="0.01"
+                required
+              />
+            </div>
+
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Nota máxima</label>
+              <input
+                type="number"
+                class="form-control"
+                name="notaMaxima"
+                [(ngModel)]="notaMaxima"
+                min="0.01"
+                step="0.01"
+                required
+              />
+            </div>
+
+          </div>
+
+          <button type="submit" class="btn btn-primary" [disabled]="guardando">
+            {{ guardando ? 'Guardando...' :
+               (idEditar === 0 ? 'Guardar actividad' : 'Actualizar actividad') }}
+          </button>
+
+          <button
+            *ngIf="idEditar !== 0"
+            type="button"
+            class="btn btn-secondary ms-2"
+            [disabled]="guardando"
+            (click)="limpiar()"
+          >
+            Cancelar
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <h5 class="mb-3">Actividades del curso</h5>
+    <p class="text-muted">Porcentaje asignado: {{ totalAsignado }} de 100</p>
+
+    <p *ngIf="cargando" class="text-muted">Cargando actividades...</p>
+
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Actividad</th>
+            <th>Porcentaje</th>
+            <th>Nota máxima</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let a of actividades">
+            <td>{{ a.nombre }}</td>
+            <td>{{ a.porcentaje }}%</td>
+            <td>{{ a.notaMaxima }}</td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-sm btn-warning me-2"
+                [disabled]="guardando"
+                (click)="seleccionar(a)"
+              >
+                Editar
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-sm btn-danger"
+                [disabled]="guardando"
+                (click)="eliminar(a)"
+              >
+                Eliminar
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="!cargando && actividades.length === 0">
+            <td colspan="4" class="text-center text-muted">No hay actividades en este curso</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div
+      class="d-flex justify-content-between align-items-center mt-3 mb-4"
+      *ngIf="total > 0"
+    >
+      <span class="text-muted">
+        Página {{ pagina }} de {{ totalPaginas }} ({{ total }} actividades)
+      </span>
+
+      <div>
+        <button
+          type="button"
+          class="btn btn-outline-secondary me-2"
+          [disabled]="cargando || pagina === 1"
+          (click)="cambiarPagina(pagina - 1)"
+        >
+          Anterior
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          [disabled]="cargando || pagina === totalPaginas"
+          (click)="cambiarPagina(pagina + 1)"
+        >
+          Siguiente
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

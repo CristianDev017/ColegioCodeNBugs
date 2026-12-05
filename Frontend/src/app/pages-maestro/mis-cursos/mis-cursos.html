@@ -1,0 +1,171 @@
+<div class="container mt-4">
+  <a routerLink="/maestro" class="btn btn-outline-secondary mb-3"> Volver al inicio </a>
+
+  <h3>Cursos</h3>
+  <p class="text-muted">Cursos y secciones que tienes asignados.</p>
+  <hr />
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <p *ngIf="cargando" class="text-muted">Cargando cursos...</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Curso</th>
+          <th>Nivel</th>
+          <th>Grado</th>
+          <th>Sección</th>
+          <th>Ciclo</th>
+          <th>Alumnos</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let c of cursos">
+          <td>{{ c.curso }}</td>
+          <td>{{ c.nivel }}</td>
+          <td>
+            {{ c.grado }}
+            <span *ngIf="c.carrera"> - {{ c.carrera }}</span>
+          </td>
+          <td>{{ c.seccion }}</td>
+          <td>{{ c.anio }}</td>
+          <td>{{ c.totalAlumnos }}</td>
+
+          <td>
+            <button
+              type="button"
+              class="btn btn-sm btn-primary"
+              (click)="verNomina(c)"
+            >
+              Ver estudiantes
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && cursos.length === 0">
+          <td colspan="7" class="text-center text-muted">No tienes cursos asignados</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div
+    class="d-flex justify-content-between align-items-center mt-3 mb-4"
+    *ngIf="total > 0"
+  >
+    <span class="text-muted">
+      Página {{ pagina }} de {{ totalPaginas }} ({{ total }} cursos)
+    </span>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargando || pagina === 1"
+        (click)="cambiarPagina(pagina - 1)"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando || pagina === totalPaginas"
+        (click)="cambiarPagina(pagina + 1)"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="cursoNomina">
+    <hr />
+
+    <h5 class="mb-3">
+      Estudiantes: {{ cursoNomina.curso }} - {{ cursoNomina.grado }} {{ cursoNomina.seccion }}
+    </h5>
+
+    <form class="d-flex gap-2 mb-3" (ngSubmit)="buscarAlumnos()">
+      <input
+        type="text"
+        class="form-control"
+        name="buscar"
+        [(ngModel)]="buscar"
+        placeholder="Nombre o carné"
+        maxlength="80"
+      />
+      <button type="submit" class="btn btn-primary" [disabled]="cargandoAlumnos">Buscar</button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargandoAlumnos"
+        (click)="limpiarBusqueda()"
+      >
+        Limpiar
+      </button>
+    </form>
+
+    <p *ngIf="cargandoAlumnos" class="text-muted">Cargando estudiantes...</p>
+
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Carné</th>
+            <th>Estudiante</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let a of alumnos">
+            <td>{{ a.carnet }}</td>
+            <td>{{ a.estudiante }}</td>
+          </tr>
+
+          <tr *ngIf="!cargandoAlumnos && alumnos.length === 0">
+            <td colspan="2" class="text-center text-muted">No hay estudiantes en esta sección</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div
+      class="d-flex justify-content-between align-items-center mt-3 mb-4"
+      *ngIf="totalAlumnos > 0"
+    >
+      <span class="text-muted">
+        Página {{ paginaAlumnos }} de {{ totalPaginasAlumnos }} ({{ totalAlumnos }} estudiantes)
+      </span>
+
+      <div>
+        <button
+          type="button"
+          class="btn btn-outline-secondary me-2"
+          [disabled]="cargandoAlumnos || paginaAlumnos === 1"
+          (click)="cambiarPaginaAlumnos(paginaAlumnos - 1)"
+        >
+          Anterior
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          [disabled]="cargandoAlumnos || paginaAlumnos === totalPaginasAlumnos"
+          (click)="cambiarPaginaAlumnos(paginaAlumnos + 1)"
+        >
+          Siguiente
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-secondary mb-4" (click)="cerrarNomina()">
+      Cerrar estudiantes
+    </button>
+  </div>
+</div>

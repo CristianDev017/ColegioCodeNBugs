@@ -21,7 +21,11 @@ public class NotaDAO {
 
         String sql =
                 "SELECT i.id_inscripcion, e.carnet, " +
-                        "CONCAT(e.nombres, ' ', e.apellidos) AS estudiante, n.valor " +
+                        "CONCAT(e.nombres, ' ', e.apellidos) AS estudiante, n.valor, " +
+                        "(SELECT COALESCE(SUM(n2.valor), 0) FROM nota n2 " +
+                        "JOIN ponderacion p2 ON p2.id_ponderacion = n2.id_ponderacion " +
+                        "WHERE n2.id_inscripcion = i.id_inscripcion " +
+                        "AND p2.id_asignacion = p.id_asignacion) AS total " +
                         "FROM ponderacion p " +
                         "JOIN asignacion_maestro am ON am.id_asignacion = p.id_asignacion " +
                         "JOIN inscripcion i ON i.id_seccion = am.id_seccion " +
@@ -54,7 +58,8 @@ public class NotaDAO {
                             rs.getInt("id_inscripcion"),
                             rs.getString("carnet"),
                             rs.getString("estudiante"),
-                            rs.getBigDecimal("valor")
+                            rs.getBigDecimal("valor"),
+                            rs.getBigDecimal("total")
                     ));
                 }
             }

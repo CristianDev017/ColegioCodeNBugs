@@ -7,17 +7,15 @@ public class Ponderacion {
     private int idPonderacion;
     private int idAsignacion;
     private String nombre;
-    private BigDecimal porcentaje;
-    private BigDecimal notaMaxima;
+    private BigDecimal punteo;
 
     public Ponderacion(int idPonderacion, int idAsignacion, String nombre,
-                       BigDecimal porcentaje, BigDecimal notaMaxima) {
+                       BigDecimal punteo) {
 
         this.idPonderacion = idPonderacion;
         this.idAsignacion = idAsignacion;
         this.nombre = nombre;
-        this.porcentaje = porcentaje;
-        this.notaMaxima = notaMaxima;
+        this.punteo = punteo;
     }
 
     public int getIdPonderacion() {
@@ -32,11 +30,7 @@ public class Ponderacion {
         return nombre;
     }
 
-    public BigDecimal getPorcentaje() {
-        return porcentaje;
-    }
-
-    public BigDecimal getNotaMaxima() {
-        return notaMaxima;
+    public BigDecimal getPunteo() {
+        return punteo;
     }
 }

@@ -19,7 +19,7 @@ public class PonderacionDAO {
         List<Ponderacion> lista = new ArrayList<>();
 
         String sql =
-                "SELECT id_ponderacion, id_asignacion, nombre, porcentaje, nota_maxima " +
+                "SELECT id_ponderacion, id_asignacion, nombre, porcentaje " +
                         "FROM ponderacion WHERE id_asignacion = ? " +
                         "ORDER BY id_ponderacion LIMIT ? OFFSET ?";
 
@@ -59,7 +59,7 @@ public class PonderacionDAO {
     public Ponderacion buscarPorId(int idPonderacion) throws SQLException {
 
         String sql =
-                "SELECT id_ponderacion, id_asignacion, nombre, porcentaje, nota_maxima " +
+                "SELECT id_ponderacion, id_asignacion, nombre, porcentaje " +
                         "FROM ponderacion WHERE id_ponderacion = ?";
 
         try (Connection con = Conexion.obtenerConexion();
@@ -78,7 +78,7 @@ public class PonderacionDAO {
     }
 
     // Suma de lo ya asignado al curso, sin contar la ponderacion que se esta editando
-    public BigDecimal sumarPorcentajes(int idAsignacion, int idExcluir)
+    public BigDecimal sumarPunteos(int idAsignacion, int idExcluir)
             throws SQLException {
 
         String sql =
@@ -98,8 +98,9 @@ public class PonderacionDAO {
         }
     }
 
-    public void crear(int idAsignacion, String nombre, BigDecimal porcentaje,
-                      BigDecimal notaMaxima) throws SQLException {
+    // El punteo se guarda en las dos columnas porque son lo mismo
+    public void crear(int idAsignacion, String nombre, BigDecimal punteo)
+            throws SQLException {
 
         String sql =
                 "INSERT INTO ponderacion (id_asignacion, nombre, porcentaje, nota_maxima) " +
@@ -110,14 +111,14 @@ public class PonderacionDAO {
 
             ps.setInt(1, idAsignacion);
             ps.setString(2, nombre);
-            ps.setBigDecimal(3, porcentaje);
-            ps.setBigDecimal(4, notaMaxima);
+            ps.setBigDecimal(3, punteo);
+            ps.setBigDecimal(4, punteo);
             ps.executeUpdate();
         }
     }
 
-    public void editar(int idPonderacion, String nombre, BigDecimal porcentaje,
-                       BigDecimal notaMaxima) throws SQLException {
+    public void editar(int idPonderacion, String nombre, BigDecimal punteo)
+            throws SQLException {
 
         String sql =
                 "UPDATE ponderacion SET nombre = ?, porcentaje = ?, nota_maxima = ? " +
@@ -127,8 +128,8 @@ public class PonderacionDAO {
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, nombre);
-            ps.setBigDecimal(2, porcentaje);
-            ps.setBigDecimal(3, notaMaxima);
+            ps.setBigDecimal(2, punteo);
+            ps.setBigDecimal(3, punteo);
             ps.setInt(4, idPonderacion);
             ps.executeUpdate();
         }
@@ -166,8 +167,7 @@ public class PonderacionDAO {
                 rs.getInt("id_ponderacion"),
                 rs.getInt("id_asignacion"),
                 rs.getString("nombre"),
-                rs.getBigDecimal("porcentaje"),
-                rs.getBigDecimal("nota_maxima")
+                rs.getBigDecimal("porcentaje")
         );
     }
 }

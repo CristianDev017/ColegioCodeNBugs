@@ -56,9 +56,9 @@ public class NotaService {
         }
 
         for (RegistroNota registro : datos.getRegistros()) {
-            if (registro.getValor().compareTo(ponderacion.getNotaMaxima()) > 0) {
+            if (registro.getValor().compareTo(ponderacion.getPunteo()) > 0) {
                 throw new DatosInvalidosException(
-                        "Una nota no puede pasar de " + ponderacion.getNotaMaxima()
+                        "Una nota no puede pasar de " + ponderacion.getPunteo()
                 );
             }
         }

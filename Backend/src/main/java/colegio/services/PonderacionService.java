@@ -31,7 +31,7 @@ public class PonderacionService {
     }
 
     public BigDecimal totalAsignado(int idAsignacion) throws SQLException {
-        return dao.sumarPorcentajes(idAsignacion, 0);
+        return dao.sumarPunteos(idAsignacion, 0);
     }
 
     public void crear(PeticionPonderacion datos, int idUsuario)
@@ -45,10 +45,9 @@ public class PonderacionService {
         datos.validar();
 
         cursoService.buscarCurso(datos.getIdAsignacion(), idUsuario);
-        verificarSuma(datos.getIdAsignacion(), 0, datos.getPorcentaje());
+        verificarSuma(datos.getIdAsignacion(), 0, datos.getPunteo());
 
-        dao.crear(datos.getIdAsignacion(), datos.getNombre(),
-                datos.getPorcentaje(), datos.getNotaMaxima());
+        dao.crear(datos.getIdAsignacion(), datos.getNombre(), datos.getPunteo());
     }
 
     public void editar(int idPonderacion, PeticionPonderacion datos, int idUsuario)
@@ -62,10 +61,9 @@ public class PonderacionService {
         datos.validarDatos();
 
         Ponderacion actual = buscarPropia(idPonderacion, idUsuario);
-        verificarSuma(actual.getIdAsignacion(), idPonderacion, datos.getPorcentaje());
+        verificarSuma(actual.getIdAsignacion(), idPonderacion, datos.getPunteo());
 
-        dao.editar(idPonderacion, datos.getNombre(),
-                datos.getPorcentaje(), datos.getNotaMaxima());
+        dao.editar(idPonderacion, datos.getNombre(), datos.getPunteo());
     }
 
     public void eliminar(int idPonderacion, int idUsuario)
@@ -103,12 +101,12 @@ public class PonderacionService {
     private void verificarSuma(int idAsignacion, int idExcluir, BigDecimal nuevo)
             throws SQLException, ConflictoException {
 
-        BigDecimal usado = dao.sumarPorcentajes(idAsignacion, idExcluir);
+        BigDecimal usado = dao.sumarPunteos(idAsignacion, idExcluir);
         BigDecimal disponible = new BigDecimal("100").subtract(usado);
 
         if (nuevo.compareTo(disponible) > 0) {
             throw new ConflictoException(
-                    "La suma de porcentajes no puede pasar de 100. Disponible: " + disponible
+                    "La suma de los punteos no puede pasar de 100. Disponible: " + disponible
             );
         }
     }

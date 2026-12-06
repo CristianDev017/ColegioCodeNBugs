@@ -8,8 +8,7 @@ public class PeticionPonderacion {
 
     private int idAsignacion;
     private String nombre;
-    private BigDecimal porcentaje;
-    private BigDecimal notaMaxima;
+    private BigDecimal punteo;
 
     public int getIdAsignacion() {
         return idAsignacion;
@@ -19,12 +18,8 @@ public class PeticionPonderacion {
         return nombre == null ? null : nombre.trim();
     }
 
-    public BigDecimal getPorcentaje() {
-        return porcentaje;
-    }
-
-    public BigDecimal getNotaMaxima() {
-        return notaMaxima;
+    public BigDecimal getPunteo() {
+        return punteo;
     }
 
     // Al crear tambien hay que indicar a que curso pertenece
@@ -49,22 +44,13 @@ public class PeticionPonderacion {
             throw new DatosInvalidosException("El nombre no puede pasar de 60 caracteres");
         }
 
-        if (porcentaje == null || porcentaje.compareTo(BigDecimal.ZERO) <= 0
-                || porcentaje.compareTo(new BigDecimal("100")) > 0) {
-            throw new DatosInvalidosException("El porcentaje debe ser mayor que 0 y maximo 100");
+        if (punteo == null || punteo.compareTo(BigDecimal.ZERO) <= 0
+                || punteo.compareTo(new BigDecimal("100")) > 0) {
+            throw new DatosInvalidosException("El punteo debe ser mayor que 0 y maximo 100");
         }
 
-        if (porcentaje.scale() > 2) {
-            throw new DatosInvalidosException("El porcentaje admite maximo 2 decimales");
-        }
-
-        if (notaMaxima == null || notaMaxima.compareTo(BigDecimal.ZERO) <= 0
-                || notaMaxima.compareTo(new BigDecimal("999.99")) > 0) {
-            throw new DatosInvalidosException("La nota maxima debe ser mayor que 0 y maximo 999.99");
-        }
-
-        if (notaMaxima.scale() > 2) {
-            throw new DatosInvalidosException("La nota maxima admite maximo 2 decimales");
+        if (punteo.scale() > 2) {
+            throw new DatosInvalidosException("El punteo admite maximo 2 decimales");
         }
     }
 }

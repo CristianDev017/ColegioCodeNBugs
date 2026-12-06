@@ -2,7 +2,7 @@
   <a routerLink="/maestro" class="btn btn-outline-secondary mb-3"> Volver al inicio </a>
 
   <h3>Actividades</h3>
-  <p class="text-muted">Define las actividades de cada curso y su porcentaje de la nota.</p>
+  <p class="text-muted">Define las actividades de cada curso y su punteo. Todas deben sumar 100.</p>
   <hr />
 
   <div *ngIf="mensaje" class="alert alert-success">
@@ -55,28 +55,15 @@
               />
             </div>
 
-            <div class="col-md-3 mb-3">
-              <label class="form-label">Porcentaje (%)</label>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Punteo</label>
               <input
                 type="number"
                 class="form-control"
-                name="porcentaje"
-                [(ngModel)]="porcentaje"
+                name="punteo"
+                [(ngModel)]="punteo"
                 min="0.01"
                 max="100"
-                step="0.01"
-                required
-              />
-            </div>
-
-            <div class="col-md-3 mb-3">
-              <label class="form-label">Nota máxima</label>
-              <input
-                type="number"
-                class="form-control"
-                name="notaMaxima"
-                [(ngModel)]="notaMaxima"
-                min="0.01"
                 step="0.01"
                 required
               />
@@ -103,7 +90,7 @@
     </div>
 
     <h5 class="mb-3">Actividades del curso</h5>
-    <p class="text-muted">Porcentaje asignado: {{ totalAsignado }} de 100</p>
+    <p class="text-muted">Punteo asignado: {{ totalAsignado }} de 100</p>
 
     <p *ngIf="cargando" class="text-muted">Cargando actividades...</p>
 
@@ -112,8 +99,7 @@
         <thead>
           <tr>
             <th>Actividad</th>
-            <th>Porcentaje</th>
-            <th>Nota máxima</th>
+            <th>Punteo</th>
             <th>Acciones</th>
           </tr>
         </thead>
@@ -121,8 +107,7 @@
         <tbody>
           <tr *ngFor="let a of actividades">
             <td>{{ a.nombre }}</td>
-            <td>{{ a.porcentaje }}%</td>
-            <td>{{ a.notaMaxima }}</td>
+            <td>{{ a.punteo }}</td>
             <td>
               <button
                 type="button"
@@ -145,7 +130,7 @@
           </tr>
 
           <tr *ngIf="!cargando && actividades.length === 0">
-            <td colspan="4" class="text-center text-muted">No hay actividades en este curso</td>
+            <td colspan="3" class="text-center text-muted">No hay actividades en este curso</td>
           </tr>
         </tbody>
       </table>

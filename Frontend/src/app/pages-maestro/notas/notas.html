@@ -1,0 +1,155 @@
+<div class="container mt-4">
+  <a routerLink="/maestro" class="btn btn-outline-secondary mb-3"> Volver al inicio </a>
+
+  <h3>Notas</h3>
+  <p class="text-muted">Ingresa las notas de tus estudiantes por actividad.</p>
+  <hr />
+
+  <div *ngIf="mensaje" class="alert alert-success">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row">
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Curso</label>
+          <select
+            class="form-select"
+            name="idAsignacion"
+            [(ngModel)]="idAsignacion"
+            (change)="cambioCurso()"
+          >
+            <option [ngValue]="0">Selecciona el curso</option>
+            <option *ngFor="let c of cursos" [ngValue]="c.idAsignacion">
+              {{ c.curso }} - {{ c.grado }} {{ c.seccion }} ({{ c.anio }})
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Actividad</label>
+          <select
+            class="form-select"
+            name="idPonderacion"
+            [(ngModel)]="idPonderacion"
+            [disabled]="idAsignacion === 0"
+            (change)="cambioActividad()"
+          >
+            <option [ngValue]="0">Selecciona la actividad</option>
+            <option *ngFor="let a of actividades" [ngValue]="a.idPonderacion">
+              {{ a.nombre }} ({{ a.punteo }} puntos)
+            </option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="idPonderacion > 0">
+    <h5 class="mb-3">Notas sobre {{ punteo }} puntos</h5>
+
+    <form class="d-flex gap-2 mb-3" (ngSubmit)="buscarAlumnos()">
+      <input
+        type="text"
+        class="form-control"
+        name="buscar"
+        [(ngModel)]="buscar"
+        placeholder="Nombre o carné"
+        maxlength="80"
+      />
+      <button type="submit" class="btn btn-primary" [disabled]="cargando">Buscar</button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando"
+        (click)="limpiarBusqueda()"
+      >
+        Limpiar
+      </button>
+    </form>
+
+    <p *ngIf="cargando" class="text-muted">Cargando estudiantes...</p>
+
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Carné</th>
+            <th>Estudiante</th>
+            <th style="width: 180px">Nota</th>
+            <th>Acumulado</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let a of alumnos">
+            <td>{{ a.carnet }}</td>
+            <td>{{ a.estudiante }}</td>
+            <td>
+              <input
+                type="number"
+                class="form-control"
+                [(ngModel)]="valores[a.idInscripcion]"
+                [ngModelOptions]="{ standalone: true }"
+                min="0"
+                [max]="punteo"
+                step="0.01"
+              />
+            </td>
+            <td class="text-success fw-bold">{{ a.total }} / 100</td>
+          </tr>
+
+          <tr *ngIf="!cargando && alumnos.length === 0">
+            <td colspan="4" class="text-center text-muted">No hay estudiantes en esta sección</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <button
+      *ngIf="alumnos.length > 0"
+      type="button"
+      class="btn btn-primary mb-3"
+      [disabled]="guardando || cargando"
+      (click)="guardar()"
+    >
+      {{ guardando ? 'Guardando...' : 'Guardar notas' }}
+    </button>
+
+    <div
+      class="d-flex justify-content-between align-items-center mt-3 mb-4"
+      *ngIf="total > 0"
+    >
+      <span class="text-muted">
+        Página {{ pagina }} de {{ totalPaginas }} ({{ total }} estudiantes)
+      </span>
+
+      <div>
+        <button
+          type="button"
+          class="btn btn-outline-secondary me-2"
+          [disabled]="cargando || pagina === 1"
+          (click)="cambiarPagina(pagina - 1)"
+        >
+          Anterior
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          [disabled]="cargando || pagina === totalPaginas"
+          (click)="cambiarPagina(pagina + 1)"
+        >
+          Siguiente
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

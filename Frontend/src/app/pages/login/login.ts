@@ -61,6 +61,9 @@ export class Login {
         } else if (res.rol === 'MAESTRO') {
           this.router.navigate(['/maestro']);
 
+        } else if (res.rol === 'BIBLIOTECARIO') {
+          this.router.navigate(['/bibliotecario']);
+
         } else {
           this.error =
             'Este rol todavía no tiene una pantalla disponible';

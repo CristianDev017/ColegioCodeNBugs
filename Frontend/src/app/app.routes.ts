@@ -27,6 +27,10 @@ import { DashboardMaestro } from './pages-maestro/dashboard/dashboard';
 import { MisCursosPagina } from './pages-maestro/mis-cursos/mis-cursos';
 import { AsistenciaPagina } from './pages-maestro/asistencia/asistencia';
 import { ActividadesMaestroPagina } from './pages-maestro/actividades/actividades';
+import { NotasPagina } from './pages-maestro/notas/notas';
+
+import { DashboardBibliotecario } from './pages-bibliotecario/dashboard/dashboard';
+import { LibrosPagina } from './pages-bibliotecario/libros/libros';
 
 import { authGuard } from './guards/auth-guard';
 
@@ -175,6 +179,26 @@ export const routes: Routes = [
     component: ActividadesMaestroPagina,
     canActivate: [authGuard],
     data: { roles: ['MAESTRO', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'maestro/notas',
+    component: NotasPagina,
+    canActivate: [authGuard],
+    data: { roles: ['MAESTRO', 'SUPER_ADMIN'] },
+  },
+
+  // MODULO BIBLIOTECARIO
+  {
+    path: 'bibliotecario',
+    component: DashboardBibliotecario,
+    canActivate: [authGuard],
+    data: { roles: ['BIBLIOTECARIO', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'bibliotecario/libros',
+    component: LibrosPagina,
+    canActivate: [authGuard],
+    data: { roles: ['BIBLIOTECARIO', 'SUPER_ADMIN'] },
   },
 
   {

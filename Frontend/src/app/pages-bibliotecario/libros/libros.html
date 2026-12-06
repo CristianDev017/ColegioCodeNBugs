@@ -1,0 +1,204 @@
+<div class="container mt-4">
+  <a routerLink="/bibliotecario" class="btn btn-outline-secondary mb-3"> Volver al inicio </a>
+
+  <h3>Libros</h3>
+  <p class="text-muted">Registra los libros de la biblioteca y sus ejemplares.</p>
+  <hr />
+
+  <div *ngIf="mensaje" class="alert alert-success">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="mb-3">
+        {{ idEditar === 0 ? 'Nuevo libro' : 'Editar libro' }}
+      </h5>
+
+      <form (ngSubmit)="guardar()">
+        <div class="row">
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Título</label>
+            <input
+              type="text"
+              class="form-control"
+              name="titulo"
+              [(ngModel)]="titulo"
+              maxlength="150"
+              required
+            />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Autor</label>
+            <input
+              type="text"
+              class="form-control"
+              name="autor"
+              [(ngModel)]="autor"
+              maxlength="100"
+              required
+            />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Editorial</label>
+            <input
+              type="text"
+              class="form-control"
+              name="editorial"
+              [(ngModel)]="editorial"
+              maxlength="100"
+              required
+            />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Cantidad de ejemplares</label>
+            <input
+              type="number"
+              class="form-control"
+              name="cantidadTotal"
+              [(ngModel)]="cantidadTotal"
+              min="1"
+              max="9999"
+              required
+            />
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="guardando">
+          {{ guardando ? 'Guardando...' :
+             (idEditar === 0 ? 'Guardar libro' : 'Actualizar libro') }}
+        </button>
+
+        <button
+          *ngIf="idEditar !== 0"
+          type="button"
+          class="btn btn-secondary ms-2"
+          [disabled]="guardando"
+          (click)="limpiar()"
+        >
+          Cancelar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Libros registrados</h5>
+
+  <form class="d-flex gap-2 mb-3" (ngSubmit)="buscarLibros()">
+    <input
+      type="text"
+      class="form-control"
+      name="buscar"
+      [(ngModel)]="buscar"
+      placeholder="Título, autor o editorial"
+      maxlength="80"
+    />
+    <button type="submit" class="btn btn-primary" [disabled]="cargando">Buscar</button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      [disabled]="cargando"
+      (click)="limpiarBusqueda()"
+    >
+      Limpiar
+    </button>
+  </form>
+
+  <p *ngIf="cargando" class="text-muted">Cargando libros...</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Autor</th>
+          <th>Editorial</th>
+          <th>Total</th>
+          <th>Disponibles</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let l of libros">
+          <td>{{ l.titulo }}</td>
+          <td>{{ l.autor }}</td>
+          <td>{{ l.editorial }}</td>
+          <td>{{ l.cantidadTotal }}</td>
+          <td>{{ l.cantidadDisponible }}</td>
+          <td>
+            <span
+              class="badge"
+              [ngClass]="l.activo ? 'bg-success' : 'bg-secondary'"
+            >
+              {{ l.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td>
+            <button
+              type="button"
+              class="btn btn-sm btn-warning me-2"
+              [disabled]="guardando"
+              (click)="seleccionar(l)"
+            >
+              Editar
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-sm"
+              [disabled]="guardando"
+              [ngClass]="l.activo ? 'btn-danger' : 'btn-success'"
+              (click)="cambiarEstado(l)"
+            >
+              {{ l.activo ? 'Desactivar' : 'Activar' }}
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && libros.length === 0">
+          <td colspan="7" class="text-center text-muted">No hay libros registrados</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div
+    class="d-flex justify-content-between align-items-center mt-3 mb-4"
+    *ngIf="total > 0"
+  >
+    <span class="text-muted">
+      Página {{ pagina }} de {{ totalPaginas }} ({{ total }} libros)
+    </span>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargando || pagina === 1"
+        (click)="cambiarPagina(pagina - 1)"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando || pagina === totalPaginas"
+        (click)="cambiarPagina(pagina + 1)"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+</div>

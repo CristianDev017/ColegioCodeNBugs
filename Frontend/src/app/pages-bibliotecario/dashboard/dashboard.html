@@ -1,0 +1,59 @@
+<div class="container py-4">
+
+  <div class="mb-5">
+    <h3 class="fw-bold">Panel del Bibliotecario</h3>
+    <p class="text-muted">
+      Gestión de libros, préstamos y devoluciones de la biblioteca.
+    </p>
+    <hr>
+  </div>
+
+  <div class="row justify-content-center g-4">
+
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body text-center p-4">
+          <h5>Libros</h5>
+          <p class="text-muted small">
+            Registra los libros de la biblioteca y controla
+            cuántos ejemplares hay disponibles.
+          </p>
+          <a routerLink="/bibliotecario/libros"
+             class="btn btn-primary w-100 mt-3">
+            Ver libros
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body text-center p-4">
+          <h5>Préstamos</h5>
+          <p class="text-muted small">
+            Presta libros a estudiantes y maestros.
+          </p>
+          <button class="btn btn-primary w-100 mt-3" disabled>
+            Próximamente
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body text-center p-4">
+          <h5>Devoluciones</h5>
+          <p class="text-muted small">
+            Registra las devoluciones, los días de atraso
+            y las multas.
+          </p>
+          <button class="btn btn-primary w-100 mt-3" disabled>
+            Próximamente
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

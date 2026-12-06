@@ -32,8 +32,7 @@ export class ActividadesMaestroPagina implements OnInit {
 
   idEditar = 0;
   nombre = '';
-  porcentaje: number | null = null;
-  notaMaxima: number | null = null;
+  punteo: number | null = null;
 
   mensaje = '';
   error = '';
@@ -123,9 +122,7 @@ export class ActividadesMaestroPagina implements OnInit {
     this.error = '';
 
     if (!this.nombre.trim() ||
-        this.porcentaje === null || this.notaMaxima === null ||
-        this.porcentaje <= 0 || this.porcentaje > 100 ||
-        this.notaMaxima <= 0) {
+        this.punteo === null || this.punteo <= 0 || this.punteo > 100) {
 
       this.error = 'Completa los datos de la actividad correctamente';
       this.detector.detectChanges();
@@ -135,8 +132,7 @@ export class ActividadesMaestroPagina implements OnInit {
     const datos: PeticionPonderacion = {
       idAsignacion: this.idAsignacion,
       nombre: this.nombre.trim(),
-      porcentaje: this.porcentaje,
-      notaMaxima: this.notaMaxima
+      punteo: this.punteo
     };
 
     this.guardando = true;
@@ -185,8 +181,7 @@ export class ActividadesMaestroPagina implements OnInit {
 
     this.idEditar = actividad.idPonderacion;
     this.nombre = actividad.nombre;
-    this.porcentaje = actividad.porcentaje;
-    this.notaMaxima = actividad.notaMaxima;
+    this.punteo = actividad.punteo;
 
     this.mensaje = '';
     this.error = '';
@@ -228,8 +223,7 @@ export class ActividadesMaestroPagina implements OnInit {
   limpiar() {
     this.idEditar = 0;
     this.nombre = '';
-    this.porcentaje = null;
-    this.notaMaxima = null;
+    this.punteo = null;
     this.detector.detectChanges();
   }
 }

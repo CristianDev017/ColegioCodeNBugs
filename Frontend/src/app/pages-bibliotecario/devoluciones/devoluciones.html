@@ -1,0 +1,180 @@
+<div class="container mt-4">
+  <a routerLink="/bibliotecario" class="btn btn-outline-secondary mb-3"> Volver al inicio </a>
+
+  <h3>Devoluciones</h3>
+  <p class="text-muted">Libros que están prestados y falta devolver.</p>
+  <hr />
+
+  <div *ngIf="mensaje" class="alert alert-success">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="mb-3">Configuración de la biblioteca</h5>
+
+      <form (ngSubmit)="guardarConfiguracion()">
+        <div class="row">
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Días de préstamo</label>
+            <input
+              type="number"
+              class="form-control"
+              name="diasPrestamo"
+              [(ngModel)]="diasPrestamo"
+              min="1"
+              max="365"
+            />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Multa por día de atraso (Q)</label>
+            <input
+              type="number"
+              class="form-control"
+              name="multaPorDia"
+              [(ngModel)]="multaPorDia"
+              min="0"
+              step="0.25"
+            />
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="guardandoConfig">
+          {{ guardandoConfig ? 'Guardando...' : 'Guardar configuración' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Libros pendientes de devolver</h5>
+
+  <p *ngIf="cargando" class="text-muted">Cargando préstamos...</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Libro</th>
+          <th>Prestado a</th>
+          <th>Préstamo</th>
+          <th>Fecha esperada</th>
+          <th>Días de atraso</th>
+          <th>Multa</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let p of prestamos">
+          <td>{{ p.libro }}</td>
+          <td>
+            {{ p.prestatario }}
+            <div class="text-muted small">{{ p.tipo }} - {{ p.documento }}</div>
+          </td>
+          <td>{{ p.fechaPrestamo }}</td>
+          <td>{{ p.fechaEsperada }}</td>
+          <td>
+            <span class="badge" [ngClass]="p.diasAtraso > 0 ? 'bg-danger' : 'bg-success'">
+              {{ p.diasAtraso }}
+            </span>
+          </td>
+          <td>Q{{ p.multa }}</td>
+          <td>
+            <button
+              type="button"
+              class="btn btn-sm btn-primary"
+              [disabled]="devolviendo !== 0"
+              (click)="devolver(p)"
+            >
+              {{ devolviendo === p.idPrestamo ? 'Guardando...' : 'Registrar devolución' }}
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && prestamos.length === 0">
+          <td colspan="7" class="text-center text-muted">No hay libros pendientes de devolver</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div
+    class="d-flex justify-content-between align-items-center mt-3 mb-4"
+    *ngIf="total > 0"
+  >
+    <span class="text-muted">
+      Página {{ pagina }} de {{ totalPaginas }} ({{ total }} pendientes)
+    </span>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargando || pagina === 1"
+        (click)="cambiarPagina(pagina - 1)"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando || pagina === totalPaginas"
+        (click)="cambiarPagina(pagina + 1)"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Multas pendientes de pago</h5>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Libro</th>
+          <th>Prestado a</th>
+          <th>Fecha de la multa</th>
+          <th>Días de atraso</th>
+          <th>Monto</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let m of multas">
+          <td>{{ m.libro }}</td>
+          <td>
+            {{ m.prestatario }}
+            <div class="text-muted small">{{ m.tipo }} - {{ m.documento }}</div>
+          </td>
+          <td>{{ m.fechaGeneracion }}</td>
+          <td>{{ m.diasAtraso }}</td>
+          <td>Q{{ m.monto }}</td>
+          <td>
+            <button
+              type="button"
+              class="btn btn-sm btn-success"
+              [disabled]="pagando !== 0"
+              (click)="pagarMulta(m)"
+            >
+              {{ pagando === m.idMulta ? 'Guardando...' : 'Registrar pago' }}
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="multas.length === 0">
+          <td colspan="6" class="text-center text-muted">No hay multas pendientes</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

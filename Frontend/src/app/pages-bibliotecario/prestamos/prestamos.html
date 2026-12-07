@@ -1,0 +1,158 @@
+<div class="container mt-4">
+  <a routerLink="/bibliotecario" class="btn btn-outline-secondary mb-3"> Volver al inicio </a>
+
+  <h3>Préstamos</h3>
+  <p class="text-muted">Presta libros a estudiantes y maestros.</p>
+  <hr />
+
+  <div *ngIf="mensaje" class="alert alert-success">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="mb-3">Nuevo préstamo</h5>
+
+      <form (ngSubmit)="guardar()">
+        <div class="row">
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Prestar a</label>
+            <select
+              class="form-select"
+              name="codigo"
+              [(ngModel)]="codigo"
+            >
+              <option value="">Selecciona estudiante o maestro</option>
+              <option *ngFor="let p of prestatarios" [value]="p.documento">
+                {{ p.nombre }} ({{ p.tipo }} - {{ p.documento }})
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Libro</label>
+            <select
+              class="form-select"
+              name="idLibro"
+              [(ngModel)]="idLibro"
+            >
+              <option [ngValue]="0">Selecciona el libro</option>
+              <option *ngFor="let l of libros" [ngValue]="l.idLibro">
+                {{ l.titulo }} - {{ l.autor }} ({{ l.cantidadDisponible }} disponibles)
+              </option>
+            </select>
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="guardando">
+          {{ guardando ? 'Guardando...' : 'Registrar préstamo' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Préstamos registrados</h5>
+
+  <form class="d-flex gap-2 mb-3" (ngSubmit)="buscarPrestamos()">
+    <input
+      type="text"
+      class="form-control"
+      name="buscar"
+      [(ngModel)]="buscar"
+      placeholder="Libro, nombre, carné o DPI"
+      maxlength="80"
+    />
+    <button type="submit" class="btn btn-primary" [disabled]="cargando">Buscar</button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      [disabled]="cargando"
+      (click)="limpiarBusqueda()"
+    >
+      Limpiar
+    </button>
+  </form>
+
+  <p *ngIf="cargando" class="text-muted">Cargando préstamos...</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Libro</th>
+          <th>Prestado a</th>
+          <th>Préstamo</th>
+          <th>Fecha esperada</th>
+          <th>Devolución</th>
+          <th>Días de atraso</th>
+          <th>Multa</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let p of prestamos">
+          <td>{{ p.libro }}</td>
+          <td>
+            {{ p.prestatario }}
+            <div class="text-muted small">{{ p.tipo }} - {{ p.documento }}</div>
+          </td>
+          <td>{{ p.fechaPrestamo }}</td>
+          <td>{{ p.fechaEsperada }}</td>
+          <td>{{ p.fechaDevolucion || '-' }}</td>
+          <td>{{ p.diasAtraso }}</td>
+          <td>Q{{ p.multa }}</td>
+          <td>
+            <span
+              class="badge"
+              [ngClass]="p.estado === 'DEVUELTO' ? 'bg-success' :
+                         (p.diasAtraso > 0 ? 'bg-danger' : 'bg-warning text-dark')"
+            >
+              {{ p.estado === 'DEVUELTO' ? 'Devuelto' :
+                 (p.diasAtraso > 0 ? 'Atrasado' : 'Prestado') }}
+            </span>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && prestamos.length === 0">
+          <td colspan="8" class="text-center text-muted">No hay préstamos registrados</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div
+    class="d-flex justify-content-between align-items-center mt-3 mb-4"
+    *ngIf="total > 0"
+  >
+    <span class="text-muted">
+      Página {{ pagina }} de {{ totalPaginas }} ({{ total }} préstamos)
+    </span>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargando || pagina === 1"
+        (click)="cambiarPagina(pagina - 1)"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando || pagina === totalPaginas"
+        (click)="cambiarPagina(pagina + 1)"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+</div>

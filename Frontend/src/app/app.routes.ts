@@ -31,6 +31,8 @@ import { NotasPagina } from './pages-maestro/notas/notas';
 
 import { DashboardBibliotecario } from './pages-bibliotecario/dashboard/dashboard';
 import { LibrosPagina } from './pages-bibliotecario/libros/libros';
+import { PrestamosPagina } from './pages-bibliotecario/prestamos/prestamos';
+import { DevolucionesPagina } from './pages-bibliotecario/devoluciones/devoluciones';
 
 import { authGuard } from './guards/auth-guard';
 
@@ -197,6 +199,18 @@ export const routes: Routes = [
   {
     path: 'bibliotecario/libros',
     component: LibrosPagina,
+    canActivate: [authGuard],
+    data: { roles: ['BIBLIOTECARIO', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'bibliotecario/prestamos',
+    component: PrestamosPagina,
+    canActivate: [authGuard],
+    data: { roles: ['BIBLIOTECARIO', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'bibliotecario/devoluciones',
+    component: DevolucionesPagina,
     canActivate: [authGuard],
     data: { roles: ['BIBLIOTECARIO', 'SUPER_ADMIN'] },
   },

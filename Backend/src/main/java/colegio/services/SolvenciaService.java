@@ -84,7 +84,7 @@ public class SolvenciaService {
         return dao.buscarPorId(idSolvencia);
     }
 
-    private EstadoCuenta calcular(DatosCuenta datos) throws SQLException {
+    public EstadoCuenta calcular(DatosCuenta datos) throws SQLException {
 
         List<Integer> pendientes = new ArrayList<>();
 

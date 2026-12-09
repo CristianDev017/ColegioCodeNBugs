@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="reporte_rendimiento"
+              pageWidth="595" pageHeight="842" columnWidth="555"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+              whenNoDataType="AllSectionsNoDetail">
+
+    <style name="base" isDefault="true" fontName="DejaVu Sans" fontSize="8"
+           pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+
+    <parameter name="COLEGIO" class="java.lang.String"/>
+    <parameter name="TITULO" class="java.lang.String"/>
+    <parameter name="FILTROS" class="java.lang.String"/>
+    <parameter name="GENERADO" class="java.lang.String"/>
+    <parameter name="RESUMEN" class="java.lang.String"/>
+
+    <field name="carnet" class="java.lang.String"/>
+    <field name="estudiante" class="java.lang.String"/>
+    <field name="grado" class="java.lang.String"/>
+    <field name="seccion" class="java.lang.String"/>
+    <field name="curso" class="java.lang.String"/>
+    <field name="nota" class="java.math.BigDecimal"/>
+    <field name="estado" class="java.lang.String"/>
+
+    <title>
+        <band height="88">
+            <textField>
+                <reportElement x="0" y="0" width="555" height="22"/>
+                <textElement textAlignment="Center"><font size="15" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{COLEGIO}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="0" y="24" width="555" height="18"/>
+                <textElement textAlignment="Center"><font size="12" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{TITULO}]]></textFieldExpression>
+            </textField>
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="0" y="48" width="555" height="14"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA[$P{FILTROS}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="0" y="64" width="555" height="14"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA["Generado: " + $P{GENERADO}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="26">
+            <staticText>
+                <reportElement x="0" y="0" width="55" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Carné]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="55" y="0" width="130" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Estudiante]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="185" y="0" width="75" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Grado]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="260" y="0" width="40" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Sección]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="300" y="0" width="120" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Curso]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="420" y="0" width="40" height="20"/>
+                <textElement textAlignment="Right"><font isBold="true"/></textElement>
+                <text><![CDATA[Nota]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="470" y="0" width="85" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Estado]]></text>
+            </staticText>
+            <line>
+                <reportElement x="0" y="23" width="555" height="1"/>
+            </line>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="22">
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="0" y="0" width="55" height="20"/>
+                <textFieldExpression><![CDATA[$F{carnet}]]></textFieldExpression>
+            </textField>
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="55" y="0" width="130" height="20"/>
+                <textFieldExpression><![CDATA[$F{estudiante}]]></textFieldExpression>
+            </textField>
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="185" y="0" width="75" height="20"/>
+                <textFieldExpression><![CDATA[$F{grado}]]></textFieldExpression>
+            </textField>
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="260" y="0" width="40" height="20"/>
+                <textFieldExpression><![CDATA[$F{seccion}]]></textFieldExpression>
+            </textField>
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="300" y="0" width="120" height="20"/>
+                <textFieldExpression><![CDATA[$F{curso}]]></textFieldExpression>
+            </textField>
+            <textField pattern="#,##0.00" isBlankWhenNull="true">
+                <reportElement x="420" y="0" width="40" height="20"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[$F{nota}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="470" y="0" width="85" height="20"/>
+                <textFieldExpression><![CDATA[$F{estado}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="20">
+            <textField>
+                <reportElement x="0" y="2" width="555" height="16"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+
+    <summary>
+        <band height="40">
+            <line>
+                <reportElement x="0" y="2" width="555" height="1"/>
+            </line>
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="0" y="8" width="555" height="30"/>
+                <textElement><font size="9"/></textElement>
+                <textFieldExpression><![CDATA[$P{RESUMEN}]]></textFieldExpression>
+            </textField>
+        </band>
+    </summary>
+</jasperReport>

@@ -1,0 +1,156 @@
+<div class="container mt-4">
+  <a routerLink="/reportes" class="btn btn-outline-secondary mb-3"> Volver a reportes </a>
+
+  <h3>Reporte de ingresos</h3>
+  <p class="text-muted">Pagos recibidos por el colegio.</p>
+  <hr />
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="mb-3">Filtros</h5>
+
+      <form (ngSubmit)="consultar()">
+        <div class="row">
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Fecha inicial</label>
+            <input
+              type="date"
+              class="form-control"
+              name="desde"
+              [(ngModel)]="desde"
+            />
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Fecha final</label>
+            <input
+              type="date"
+              class="form-control"
+              name="hasta"
+              [(ngModel)]="hasta"
+            />
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Concepto</label>
+            <select
+              class="form-select"
+              name="concepto"
+              [(ngModel)]="concepto"
+            >
+              <option value="">Todos los conceptos</option>
+              <option value="INSCRIPCION">Inscripción</option>
+              <option value="MENSUALIDAD">Mensualidad</option>
+              <option value="ACTIVIDAD">Actividad</option>
+            </select>
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary me-2" [disabled]="cargando">
+          Consultar
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          [disabled]="cargando"
+          (click)="limpiar()"
+        >
+          Limpiar
+        </button>
+        <button
+          type="button"
+          class="btn btn-success ms-2"
+          [disabled]="cargando || exportando"
+          (click)="exportarPdf()"
+        >
+          {{ exportando ? 'Generando...' : 'Exportar PDF' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <p *ngIf="cargando" class="text-muted">Cargando reporte...</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Concepto</th>
+          <th>Descripción</th>
+          <th>Monto</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let f of filas">
+          <td>{{ f.fechaPago }}</td>
+          <td>{{ f.concepto }}</td>
+          <td>{{ f.descripcion }}</td>
+          <td>Q{{ f.monto }}</td>
+        </tr>
+
+        <tr *ngIf="!cargando && filas.length === 0">
+          <td colspan="4" class="text-center text-muted">No hay resultados</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card mb-4" *ngIf="resumen && total > 0">
+    <div class="card-body">
+      <h5 class="mb-3">Resumen</h5>
+
+      <p class="mb-1">Inscripciones: <strong>Q{{ resumen.inscripciones }}</strong></p>
+      <p class="mb-1">Mensualidades: <strong>Q{{ resumen.mensualidades }}</strong></p>
+      <p class="mb-2">Actividades: <strong>Q{{ resumen.actividades }}</strong></p>
+      <p class="mb-0">Total de ingresos: <strong>Q{{ resumen.total }}</strong></p>
+    </div>
+  </div>
+
+  <div
+    class="d-flex justify-content-between align-items-center mt-3 mb-4"
+    *ngIf="total > 0"
+  >
+    <span class="text-muted">
+      Página {{ pagina }} de {{ totalPaginas }} ({{ total }} registros)
+    </span>
+
+    <div class="d-flex align-items-center">
+      <select
+        class="form-select me-2"
+        name="tamano"
+        [(ngModel)]="tamano"
+        (change)="cambiarTamano()"
+      >
+        <option [ngValue]="10">10 por página</option>
+        <option [ngValue]="25">25 por página</option>
+        <option [ngValue]="50">50 por página</option>
+      </select>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargando || pagina === 1"
+        (click)="cambiarPagina(pagina - 1)"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando || pagina === totalPaginas"
+        (click)="cambiarPagina(pagina + 1)"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+</div>

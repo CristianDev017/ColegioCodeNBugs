@@ -1,0 +1,104 @@
+<div class="container mt-4">
+  <a routerLink="/reportes" class="btn btn-outline-secondary mb-3"> Volver a reportes </a>
+
+  <h3>Préstamos en mora</h3>
+  <p class="text-muted">Libros que siguen prestados y ya pasaron su fecha de devolución.</p>
+  <hr />
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="mb-3">
+    <button
+      type="button"
+      class="btn btn-success"
+      [disabled]="cargando || exportando"
+      (click)="exportarPdf()"
+    >
+      {{ exportando ? 'Generando...' : 'Exportar PDF' }}
+    </button>
+  </div>
+
+  <p *ngIf="cargando" class="text-muted">Cargando reporte...</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Libro</th>
+          <th>Prestatario</th>
+          <th>Tipo</th>
+          <th>Fecha de préstamo</th>
+          <th>Fecha esperada</th>
+          <th>Días de retraso</th>
+          <th>Recargo</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let f of filas">
+          <td>{{ f.libro }}</td>
+          <td>{{ f.prestatario }}</td>
+          <td>{{ f.tipo }}</td>
+          <td>{{ f.fechaPrestamo }}</td>
+          <td>{{ f.fechaEsperada }}</td>
+          <td>{{ f.diasAtraso }}</td>
+          <td>Q{{ f.multa }}</td>
+        </tr>
+
+        <tr *ngIf="!cargando && filas.length === 0">
+          <td colspan="7" class="text-center text-muted">No hay préstamos en mora</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card mb-4" *ngIf="total > 0">
+    <div class="card-body">
+      <h5 class="mb-3">Resumen</h5>
+      <p class="mb-1">Préstamos en mora: <strong>{{ total }}</strong></p>
+      <p class="mb-0">Total de recargos: <strong>Q{{ totalRecargos }}</strong></p>
+    </div>
+  </div>
+
+  <div
+    class="d-flex justify-content-between align-items-center mt-3 mb-4"
+    *ngIf="total > 0"
+  >
+    <span class="text-muted">
+      Página {{ pagina }} de {{ totalPaginas }} ({{ total }} registros)
+    </span>
+
+    <div class="d-flex align-items-center">
+      <select
+        class="form-select me-2"
+        name="tamano"
+        [(ngModel)]="tamano"
+        (change)="cambiarTamano()"
+      >
+        <option [ngValue]="10">10 por página</option>
+        <option [ngValue]="25">25 por página</option>
+        <option [ngValue]="50">50 por página</option>
+      </select>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargando || pagina === 1"
+        (click)="cambiarPagina(pagina - 1)"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando || pagina === totalPaginas"
+        (click)="cambiarPagina(pagina + 1)"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+</div>

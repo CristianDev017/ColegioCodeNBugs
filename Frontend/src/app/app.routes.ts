@@ -34,6 +34,13 @@ import { LibrosPagina } from './pages-bibliotecario/libros/libros';
 import { PrestamosPagina } from './pages-bibliotecario/prestamos/prestamos';
 import { DevolucionesPagina } from './pages-bibliotecario/devoluciones/devoluciones';
 
+import { PanelReportes } from './pages/reportes/reportes';
+import { SolventesPagina } from './pages/solventes/solventes';
+import { HistorialPagosPagina } from './pages/historial-pagos/historial-pagos';
+import { IngresosPagina } from './pages/ingresos/ingresos';
+import { RendimientoPagina } from './pages/rendimiento/rendimiento';
+import { MoraPagina } from './pages/mora/mora';
+
 import { authGuard } from './guards/auth-guard';
 
 export const routes: Routes = [
@@ -213,6 +220,44 @@ export const routes: Routes = [
     component: DevolucionesPagina,
     canActivate: [authGuard],
     data: { roles: ['BIBLIOTECARIO', 'SUPER_ADMIN'] },
+  },
+
+  // MODULO REPORTES
+  {
+    path: 'reportes',
+    component: PanelReportes,
+    canActivate: [authGuard],
+    data: { roles: ['SECRETARIA', 'ADMIN', 'BIBLIOTECARIO', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'reportes/solventes',
+    component: SolventesPagina,
+    canActivate: [authGuard],
+    data: { roles: ['SECRETARIA', 'ADMIN', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'reportes/historial-pagos',
+    component: HistorialPagosPagina,
+    canActivate: [authGuard],
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'reportes/ingresos',
+    component: IngresosPagina,
+    canActivate: [authGuard],
+    data: { roles: ['SUPER_ADMIN'] },
+  },
+  {
+    path: 'reportes/rendimiento',
+    component: RendimientoPagina,
+    canActivate: [authGuard],
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
+  },
+  {
+    path: 'reportes/mora',
+    component: MoraPagina,
+    canActivate: [authGuard],
+    data: { roles: ['BIBLIOTECARIO', 'ADMIN', 'SUPER_ADMIN'] },
   },
 
   {

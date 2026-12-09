@@ -79,6 +79,55 @@ public class SolvenciaDAO {
         }
     }
 
+    // Inscripciones activas para el reporte de solventes y morosos.
+    // idGrado o idSeccion en 0 significa sin filtro
+    public List<DatosCuenta> listarParaReporte(int idGrado, int idSeccion,
+                                               int pagina, int tamano)
+            throws SQLException {
+
+        List<DatosCuenta> lista = new ArrayList<>();
+
+        String sql = CONSULTA + filtroReporte(idGrado, idSeccion) +
+                "ORDER BY ce.anio DESC, g.nombre, s.nombre, e.apellidos, e.nombres " +
+                "LIMIT ? OFFSET ?";
+
+        try (Connection con = Conexion.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            int posicion = colocarFiltroReporte(ps, idGrado, idSeccion);
+            ps.setInt(posicion, tamano);
+            ps.setInt(posicion + 1, (pagina - 1) * tamano);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(convertirCuenta(rs));
+                }
+            }
+        }
+
+        return lista;
+    }
+
+    public int contarParaReporte(int idGrado, int idSeccion) throws SQLException {
+
+        String sql =
+                "SELECT COUNT(*) FROM inscripcion i " +
+                        "JOIN seccion s ON s.id_seccion = i.id_seccion " +
+                        "JOIN ciclo_grado cg ON cg.id_ciclo_grado = s.id_ciclo_grado " +
+                        "WHERE i.estado = 'ACTIVA' " + filtroReporte(idGrado, idSeccion);
+
+        try (Connection con = Conexion.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            colocarFiltroReporte(ps, idGrado, idSeccion);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
     public DatosCuenta buscarCuenta(int idInscripcion) throws SQLException {
 
         String sql = CONSULTA + "AND i.id_inscripcion = ?";
@@ -204,6 +253,36 @@ public class SolvenciaDAO {
         }
 
         return null;
+    }
+
+    private String filtroReporte(int idGrado, int idSeccion) {
+        String condicion = "";
+
+        if (idGrado > 0) {
+            condicion += "AND cg.id_grado = ? ";
+        }
+
+        if (idSeccion > 0) {
+            condicion += "AND i.id_seccion = ? ";
+        }
+
+        return condicion;
+    }
+
+    private int colocarFiltroReporte(PreparedStatement ps, int idGrado, int idSeccion)
+            throws SQLException {
+
+        int posicion = 1;
+
+        if (idGrado > 0) {
+            ps.setInt(posicion++, idGrado);
+        }
+
+        if (idSeccion > 0) {
+            ps.setInt(posicion++, idSeccion);
+        }
+
+        return posicion;
     }
 
     private String filtro(String buscar) {

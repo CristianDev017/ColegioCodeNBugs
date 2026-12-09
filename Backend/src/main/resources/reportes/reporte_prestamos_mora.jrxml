@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="reporte_prestamos_mora"
+              pageWidth="595" pageHeight="842" columnWidth="555"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+              whenNoDataType="AllSectionsNoDetail">
+
+    <style name="base" isDefault="true" fontName="DejaVu Sans" fontSize="8"
+           pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+
+    <parameter name="COLEGIO" class="java.lang.String"/>
+    <parameter name="TITULO" class="java.lang.String"/>
+    <parameter name="FILTROS" class="java.lang.String"/>
+    <parameter name="GENERADO" class="java.lang.String"/>
+    <parameter name="TOTAL_RECARGOS" class="java.math.BigDecimal"/>
+    <parameter name="TOTAL_PRESTAMOS" class="java.lang.Integer"/>
+
+    <field name="libro" class="java.lang.String"/>
+    <field name="prestatario" class="java.lang.String"/>
+    <field name="tipo" class="java.lang.String"/>
+    <field name="fechaPrestamo" class="java.lang.String"/>
+    <field name="fechaEsperada" class="java.lang.String"/>
+    <field name="diasAtraso" class="java.lang.Integer"/>
+    <field name="multa" class="java.math.BigDecimal"/>
+
+    <title>
+        <band height="88">
+            <textField>
+                <reportElement x="0" y="0" width="555" height="22"/>
+                <textElement textAlignment="Center"><font size="15" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{COLEGIO}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="0" y="24" width="555" height="18"/>
+                <textElement textAlignment="Center"><font size="12" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{TITULO}]]></textFieldExpression>
+            </textField>
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="0" y="48" width="555" height="14"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA[$P{FILTROS}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="0" y="64" width="555" height="14"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA["Generado: " + $P{GENERADO}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="26">
+            <staticText>
+                <reportElement x="0" y="0" width="140" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Libro]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="140" y="0" width="130" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Prestatario]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="270" y="0" width="55" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Tipo]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="325" y="0" width="60" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Préstamo]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="385" y="0" width="60" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Esperada]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="445" y="0" width="40" height="20"/>
+                <textElement textAlignment="Right"><font isBold="true"/></textElement>
+                <text><![CDATA[Días]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="485" y="0" width="70" height="20"/>
+                <textElement textAlignment="Right"><font isBold="true"/></textElement>
+                <text><![CDATA[Recargo]]></text>
+            </staticText>
+            <line>
+                <reportElement x="0" y="23" width="555" height="1"/>
+            </line>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="22">
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="0" y="0" width="140" height="20"/>
+                <textFieldExpression><![CDATA[$F{libro}]]></textFieldExpression>
+            </textField>
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="140" y="0" width="130" height="20"/>
+                <textFieldExpression><![CDATA[$F{prestatario}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="270" y="0" width="55" height="20"/>
+                <textFieldExpression><![CDATA[$F{tipo}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="325" y="0" width="60" height="20"/>
+                <textFieldExpression><![CDATA[$F{fechaPrestamo}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="385" y="0" width="60" height="20"/>
+                <textFieldExpression><![CDATA[$F{fechaEsperada}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="445" y="0" width="40" height="20"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[$F{diasAtraso}]]></textFieldExpression>
+            </textField>
+            <textField pattern="Q #,##0.00" isBlankWhenNull="true">
+                <reportElement x="485" y="0" width="70" height="20"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[$F{multa}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="20">
+            <textField>
+                <reportElement x="0" y="2" width="555" height="16"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+
+    <summary>
+        <band height="40">
+            <line>
+                <reportElement x="0" y="2" width="555" height="1"/>
+            </line>
+            <textField>
+                <reportElement x="0" y="8" width="555" height="14"/>
+                <textElement textAlignment="Right"><font size="9"/></textElement>
+                <textFieldExpression><![CDATA["Préstamos en mora: " + $P{TOTAL_PRESTAMOS}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="0" y="22" width="555" height="16"/>
+                <textElement textAlignment="Right"><font size="10" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA["Total de recargos: " + new java.text.DecimalFormat("Q #,##0.00").format($P{TOTAL_RECARGOS})]]></textFieldExpression>
+            </textField>
+        </band>
+    </summary>
+</jasperReport>

@@ -1,0 +1,204 @@
+<div class="container mt-4">
+  <a routerLink="/reportes" class="btn btn-outline-secondary mb-3"> Volver a reportes </a>
+
+  <h3>Rendimiento académico</h3>
+  <p class="text-muted">Notas por estudiante y curso. Aprueba con 61 o más.</p>
+  <hr />
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="mb-3">Filtros</h5>
+
+      <form (ngSubmit)="consultar()">
+        <div class="row">
+
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Ciclo</label>
+            <select class="form-select" name="idCiclo" [(ngModel)]="idCiclo">
+              <option [ngValue]="0">Todos</option>
+              <option *ngFor="let c of filtros.ciclos" [ngValue]="c.idCiclo">
+                {{ c.anio }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Grado</label>
+            <select
+              class="form-select"
+              name="idGrado"
+              [(ngModel)]="idGrado"
+              (change)="cambiarGrado()"
+            >
+              <option [ngValue]="0">Todos</option>
+              <option *ngFor="let g of filtros.grados" [ngValue]="g.idGrado">
+                {{ g.nombre }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Sección</label>
+            <select class="form-select" name="idSeccion" [(ngModel)]="idSeccion">
+              <option [ngValue]="0">Todas</option>
+              <option *ngFor="let s of seccionesFiltradas" [ngValue]="s.idSeccion">
+                {{ s.nombre }} ({{ s.anio }})
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Curso</label>
+            <select class="form-select" name="idCurso" [(ngModel)]="idCurso">
+              <option [ngValue]="0">Todos</option>
+              <option *ngFor="let c of filtros.cursos" [ngValue]="c.idCurso">
+                {{ c.nombre }}
+              </option>
+            </select>
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary me-2" [disabled]="cargando">
+          Consultar
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          [disabled]="cargando"
+          (click)="limpiar()"
+        >
+          Limpiar
+        </button>
+        <button
+          type="button"
+          class="btn btn-success ms-2"
+          [disabled]="cargando || exportando"
+          (click)="exportarPdf()"
+        >
+          {{ exportando ? 'Generando...' : 'Exportar PDF' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <p *ngIf="cargando" class="text-muted">Cargando reporte...</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Carné</th>
+          <th>Estudiante</th>
+          <th>Grado</th>
+          <th>Sección</th>
+          <th>Curso</th>
+          <th>Nota</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let f of filas">
+          <td>{{ f.carnet }}</td>
+          <td>{{ f.estudiante }}</td>
+          <td>{{ f.grado }}</td>
+          <td>{{ f.seccion }}</td>
+          <td>{{ f.curso }}</td>
+          <td>{{ f.nota }}</td>
+          <td>
+            <span
+              class="badge"
+              [ngClass]="f.estado === 'Aprobado' ? 'bg-success' : 'bg-danger'"
+            >
+              {{ f.estado }}
+            </span>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && filas.length === 0">
+          <td colspan="7" class="text-center text-muted">No hay resultados</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card mb-4" *ngIf="resumen && total > 0">
+    <div class="card-body">
+      <h5 class="mb-3">Resumen</h5>
+
+      <p class="mb-1">
+        Promedio general: <strong>{{ resumen.promedioGeneral }}</strong>
+        &nbsp;|&nbsp; Aprobados: <strong>{{ resumen.aprobados }}</strong>
+        &nbsp;|&nbsp; Reprobados: <strong>{{ resumen.reprobados }}</strong>
+      </p>
+
+      <div class="row mt-3">
+        <div class="col-md-4">
+          <h6>Promedio por curso</h6>
+          <p class="mb-1" *ngFor="let p of resumen.porCurso">
+            {{ p.nombre }}: <strong>{{ p.promedio }}</strong>
+          </p>
+        </div>
+
+        <div class="col-md-4">
+          <h6>Cursos más difíciles</h6>
+          <p class="mb-1" *ngFor="let p of resumen.masDificiles">
+            {{ p.nombre }}: <strong>{{ p.promedio }}</strong>
+          </p>
+        </div>
+
+        <div class="col-md-4">
+          <h6>Mejores promedios</h6>
+          <p class="mb-1" *ngFor="let p of resumen.mejoresPromedios">
+            {{ p.nombre }}: <strong>{{ p.promedio }}</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="d-flex justify-content-between align-items-center mt-3 mb-4"
+    *ngIf="total > 0"
+  >
+    <span class="text-muted">
+      Página {{ pagina }} de {{ totalPaginas }} ({{ total }} registros)
+    </span>
+
+    <div class="d-flex align-items-center">
+      <select
+        class="form-select me-2"
+        name="tamano"
+        [(ngModel)]="tamano"
+        (change)="cambiarTamano()"
+      >
+        <option [ngValue]="10">10 por página</option>
+        <option [ngValue]="25">25 por página</option>
+        <option [ngValue]="50">50 por página</option>
+      </select>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary me-2"
+        [disabled]="cargando || pagina === 1"
+        (click)="cambiarPagina(pagina - 1)"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="cargando || pagina === totalPaginas"
+        (click)="cambiarPagina(pagina + 1)"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,86 @@
+<div class="container py-4">
+
+  <a [routerLink]="inicio" class="btn btn-outline-secondary mb-3"> Volver al inicio </a>
+
+  <div class="mb-5">
+    <h3 class="fw-bold">Reportes</h3>
+    <p class="text-muted">
+      Consulta los reportes y expórtalos a PDF.
+    </p>
+    <hr>
+  </div>
+
+  <div class="row justify-content-center g-4">
+
+    <div class="col-lg-4 col-md-6" *ngIf="verSolventes">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body text-center p-4">
+          <h5>Solventes y morosos</h5>
+          <p class="text-muted small">
+            Estudiantes al día y estudiantes con pagos atrasados.
+          </p>
+          <a routerLink="/reportes/solventes" class="btn btn-primary w-100 mt-3">
+            Ver reporte
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6" *ngIf="verHistorialPagos">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body text-center p-4">
+          <h5>Historial de pagos</h5>
+          <p class="text-muted small">
+            Pagos registrados por estudiante, con total pagado y saldo pendiente.
+          </p>
+          <a routerLink="/reportes/historial-pagos" class="btn btn-primary w-100 mt-3">
+            Ver reporte
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6" *ngIf="verIngresos">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body text-center p-4">
+          <h5>Ingresos</h5>
+          <p class="text-muted small">
+            Total de ingresos por periodo, con desglose por concepto.
+          </p>
+          <a routerLink="/reportes/ingresos" class="btn btn-primary w-100 mt-3">
+            Ver reporte
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6" *ngIf="verRendimiento">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body text-center p-4">
+          <h5>Rendimiento académico</h5>
+          <p class="text-muted small">
+            Promedios por curso, aprobados y reprobados.
+          </p>
+          <a routerLink="/reportes/rendimiento" class="btn btn-primary w-100 mt-3">
+            Ver reporte
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6" *ngIf="verMora">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body text-center p-4">
+          <h5>Préstamos en mora</h5>
+          <p class="text-muted small">
+            Libros vencidos con sus días de retraso y recargo.
+          </p>
+          <a routerLink="/reportes/mora" class="btn btn-primary w-100 mt-3">
+            Ver reporte
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

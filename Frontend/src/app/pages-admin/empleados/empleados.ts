@@ -24,6 +24,10 @@ export class EmpleadosPagina implements OnInit {
     return Math.max(1, Math.ceil(this.total / this.tamano));
   }
 
+  get tieneCuentaVinculada(): boolean {
+    return this.idEditar !== 0 && this.idUsuario !== null;
+  }
+
   puestos = [
     'Maestro',
     'Secretaría',
@@ -101,6 +105,7 @@ export class EmpleadosPagina implements OnInit {
 
   necesitaCuenta(): boolean {
     return this.idEditar === 0 &&
+      this.puesto !== 'Administrativo' &&
       (this.puesto !== 'Limpieza' || this.crearCuenta);
   }
 
@@ -132,19 +137,32 @@ export class EmpleadosPagina implements OnInit {
       return;
     }
 
-    if (this.necesitaCuenta()) {
-      if (!this.username.trim() ||
-          !this.correo.trim() ||
-          !this.password.trim()) {
+    const editarCuenta = this.tieneCuentaVinculada;
+    const gestionarCuenta = this.necesitaCuenta() || editarCuenta;
 
-        this.error = 'Completa el usuario, correo y contraseña';
+    if (gestionarCuenta) {
+      if (!this.username.trim() ||
+          !this.correo.trim()) {
+
+        this.error = 'Completa el usuario y correo';
+        this.detector.detectChanges();
+        return;
+      }
+
+      if (!this.correoValido(this.correo.trim())) {
+        this.error = 'Ingresa un correo electrónico válido';
         this.detector.detectChanges();
         return;
       }
     }
 
+    if (this.necesitaCuenta() && !this.password.trim()) {
+      this.error = 'La contraseña es obligatoria';
+      this.detector.detectChanges();
+      return;
+    }
+
     const datos: PeticionEmpleado = {
-      idUsuario: this.idEditar === 0 ? null : this.idUsuario,
       nombres: this.nombres.trim(),
       apellidos: this.apellidos.trim(),
       dpi: this.dpi.trim(),
@@ -156,10 +174,12 @@ export class EmpleadosPagina implements OnInit {
       salario: this.salario
     };
 
-    if (this.necesitaCuenta()) {
+    if (gestionarCuenta) {
       datos.username = this.username.trim();
       datos.correo = this.correo.trim();
-      datos.password = this.password;
+      if (this.password.trim()) {
+        datos.password = this.password;
+      }
     }
 
     this.guardando = true;
@@ -216,8 +236,8 @@ export class EmpleadosPagina implements OnInit {
     this.fechaContratacion = empleado.fechaContratacion;
     this.salario = empleado.salario;
 
-    this.username = '';
-    this.correo = '';
+    this.username = empleado.username || '';
+    this.correo = empleado.correo || '';
     this.password = '';
 
     this.mensaje = '';
@@ -225,6 +245,11 @@ export class EmpleadosPagina implements OnInit {
     this.detector.detectChanges();
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  private correoValido(correo: string): boolean {
+    return correo.length <= 100 &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
   }
 
   cambiarEstado(empleado: Empleado) {

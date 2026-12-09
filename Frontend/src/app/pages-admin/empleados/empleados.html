@@ -133,6 +133,10 @@
           <hr />
           <h6>Datos de acceso al sistema</h6>
 
+          <div *ngIf="puesto === 'Administrativo'" class="alert alert-info">
+            El puesto Administrativo no requiere una cuenta de acceso al sistema.
+          </div>
+
           <div *ngIf="puesto === 'Limpieza'" class="form-check mb-3">
             <input
               type="checkbox"
@@ -188,8 +192,57 @@
           </div>
         </div>
 
-        <div *ngIf="idEditar !== 0" class="alert alert-info">
-          Aquí se editan los datos del empleado. La cuenta de acceso existente se conserva.
+        <div *ngIf="idEditar !== 0">
+          <hr />
+          <h6>Datos de acceso al sistema</h6>
+
+          <div *ngIf="tieneCuentaVinculada; else sinCuentaVinculada" class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Nombre de usuario</label>
+              <input
+                type="text"
+                class="form-control"
+                name="username"
+                [(ngModel)]="username"
+                maxlength="50"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Correo electrónico</label>
+              <input
+                type="email"
+                class="form-control"
+                name="correo"
+                [(ngModel)]="correo"
+                maxlength="100"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Nueva contraseña (opcional)</label>
+              <input
+                type="password"
+                class="form-control"
+                name="password"
+                [(ngModel)]="password"
+                autocomplete="new-password"
+              />
+              <small class="form-text text-muted">
+                Déjala vacía para conservar la contraseña actual.
+              </small>
+            </div>
+          </div>
+
+          <ng-template #sinCuentaVinculada>
+            <div class="alert alert-info">
+              Este empleado no tiene una cuenta de acceso al sistema.
+            </div>
+          </ng-template>
         </div>
 
         <button type="submit" class="btn btn-primary" [disabled]="guardando">

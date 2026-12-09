@@ -2,6 +2,8 @@
 export interface Empleado {
   idEmpleado: number;
   idUsuario: number | null;
+  username: string | null;
+  correo: string | null;
   nombres: string;
   apellidos: string;
   dpi: string;
@@ -15,7 +17,6 @@ export interface Empleado {
 }
 
 export interface PeticionEmpleado {
-  idUsuario: number | null;
   nombres: string;
   apellidos: string;
   dpi: string;

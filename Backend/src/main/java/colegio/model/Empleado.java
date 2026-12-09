@@ -6,6 +6,8 @@ public class Empleado {
 
     private int idEmpleado;
     private Integer idUsuario;
+    private String username;
+    private String correo;
     private String nombres;
     private String apellidos;
     private String dpi;
@@ -17,7 +19,7 @@ public class Empleado {
     private BigDecimal salario;
     private String estado;
 
-    public Empleado(int idEmpleado, Integer idUsuario,
+    public Empleado(int idEmpleado, Integer idUsuario, String username, String correo,
                     String nombres, String apellidos, String dpi,
                     String fechaNacimiento, String telefono,
                     String direccion, String puesto,
@@ -26,6 +28,8 @@ public class Empleado {
 
         this.idEmpleado = idEmpleado;
         this.idUsuario = idUsuario;
+        this.username = username;
+        this.correo = correo;
         this.nombres = nombres;
         this.apellidos = apellidos;
         this.dpi = dpi;
@@ -44,6 +48,14 @@ public class Empleado {
 
     public Integer getIdUsuario() {
         return idUsuario;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getCorreo() {
+        return correo;
     }
 
     public String getNombres() {

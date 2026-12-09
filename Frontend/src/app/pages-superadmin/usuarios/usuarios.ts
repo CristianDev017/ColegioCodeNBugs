@@ -4,7 +4,11 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Usuarios } from '../../services/usuarios';
-import { Usuario } from '../../models/usuarios';
+import {
+  Usuario,
+  RolUsuario,
+  PeticionEditarUsuario
+} from '../../models/usuarios';
 
 @Component({
   selector: 'app-usuarios',
@@ -35,15 +39,7 @@ export class UsuariosPagina implements OnInit {
   error = '';
   guardando = false;
 
-  roles = [
-    { id: 1, nombre: 'SUPER_ADMIN' },
-    { id: 2, nombre: 'ADMIN' },
-    { id: 3, nombre: 'SECRETARIA' },
-    { id: 4, nombre: 'MAESTRO' },
-    { id: 5, nombre: 'BIBLIOTECARIO' },
-    { id: 6, nombre: 'ESTUDIANTE' },
-    { id: 7, nombre: 'MANTENIMIENTO' }
-  ];
+  roles: RolUsuario[] = [];
 
   constructor(
     private usuariosService: Usuarios,
@@ -51,7 +47,23 @@ export class UsuariosPagina implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.listarRoles();
     this.listar();
+  }
+
+  listarRoles() {
+    this.usuariosService.listarRoles().subscribe({
+      next: (roles) => {
+        this.roles = roles.filter(
+          (rol) => rol.nombre === 'SUPER_ADMIN' || rol.nombre === 'ADMIN'
+        );
+        this.detector.detectChanges();
+      },
+      error: (e) => {
+        this.error = e.error?.mensaje || 'No se pudieron cargar los roles';
+        this.detector.detectChanges();
+      }
+    });
   }
 
   listar() {
@@ -109,7 +121,13 @@ export class UsuariosPagina implements OnInit {
       return;
     }
 
-    if (this.idEditar === 0 && !this.password) {
+    if (!this.correoValido(correo)) {
+      this.error = 'Ingresa un correo electrónico válido';
+      this.detector.detectChanges();
+      return;
+    }
+
+    if (this.idEditar === 0 && !this.password.trim()) {
       this.error = 'La contraseña es obligatoria';
       this.detector.detectChanges();
       return;
@@ -141,11 +159,15 @@ export class UsuariosPagina implements OnInit {
         }
       });
     } else {
-      const datos = {
+      const datos: PeticionEditarUsuario = {
         username: username,
         correo: correo,
         idRol: this.idRol
       };
+
+      if (this.password.trim()) {
+        datos.password = this.password;
+      }
 
       this.usuariosService.editar(this.idEditar, datos).subscribe({
         next: () => {
@@ -164,6 +186,16 @@ export class UsuariosPagina implements OnInit {
     }
   }
 
+  private correoValido(correo: string): boolean {
+    const arroba = correo.indexOf('@');
+    const punto = correo.lastIndexOf('.');
+    return correo.length <= 100 &&
+      arroba > 0 &&
+      punto > arroba + 1 &&
+      punto < correo.length - 1 &&
+      !correo.includes(' ');
+  }
+
   seleccionar(usuario: Usuario) {
     this.idEditar = usuario.id;
     this.username = usuario.username;
@@ -177,6 +209,10 @@ export class UsuariosPagina implements OnInit {
   }
 
   cambiarEstado(usuario: Usuario) {
+    if (this.guardando) {
+      return;
+    }
+
     const nuevoEstado = usuario.estado === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO';
     const accion = nuevoEstado === 'ACTIVO' ? 'activar' : 'desactivar';
 
@@ -186,15 +222,18 @@ export class UsuariosPagina implements OnInit {
 
     this.mensaje = '';
     this.error = '';
+    this.guardando = true;
 
     this.usuariosService.cambiarEstado(usuario.id, nuevoEstado).subscribe({
       next: () => {
         this.mensaje = 'Estado actualizado correctamente';
+        this.guardando = false;
         this.detector.detectChanges();
         this.listar();
       },
       error: (e) => {
         this.error = e.error?.mensaje || 'No se pudo cambiar el estado';
+        this.guardando = false;
         this.detector.detectChanges();
       }
     });

@@ -9,7 +9,6 @@ import java.time.format.DateTimeParseException;
 
 public class PeticionEmpleado {
 
-    private Integer idUsuario;
     private String nombres;
     private String apellidos;
     private String dpi;
@@ -23,10 +22,6 @@ public class PeticionEmpleado {
     private String username;
     private String correo;
     private String password;
-
-    public Integer getIdUsuario() {
-        return idUsuario;
-    }
 
     public String getNombres() {
         return nombres;
@@ -120,10 +115,6 @@ public class PeticionEmpleado {
             throw new DatosInvalidosException("El salario es invalido");
         }
 
-        if (idUsuario != null && idUsuario <= 0) {
-            throw new DatosInvalidosException("El usuario es invalido");
-        }
-
         nombres = nombres.trim();
         apellidos = apellidos.trim();
 
@@ -162,6 +153,28 @@ public class PeticionEmpleado {
         }
 
         if (correo.length() > 100 || !correo.contains("@")) {
+            throw new DatosInvalidosException("El correo no es valido");
+        }
+    }
+
+    public void validarCuentaEdicion() throws DatosInvalidosException {
+        if (username == null || username.trim().isEmpty()) {
+            throw new DatosInvalidosException("Ingresa un nombre de usuario");
+        }
+
+        if (correo == null || correo.trim().isEmpty()) {
+            throw new DatosInvalidosException("Ingresa el correo del empleado");
+        }
+
+        username = username.trim();
+        correo = correo.trim();
+
+        if (username.length() > 50) {
+            throw new DatosInvalidosException("El usuario es demasiado largo");
+        }
+
+        if (correo.length() > 100 || !correo.contains("@")
+                || correo.contains(" ")) {
             throw new DatosInvalidosException("El correo no es valido");
         }
     }

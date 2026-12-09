@@ -18,10 +18,15 @@ import java.util.List;
 
 public class EmpleadoDAO {
 
+    private static final String CONSULTA_EMPLEADOS =
+            "SELECT e.*, u.username AS username, u.correo AS correo "
+                    + "FROM empleado e LEFT JOIN usuario u ON u.id_usuario = e.id_usuario ";
+
     public List<Empleado> listar(int pagina, int tamano) throws SQLException {
 
         List<Empleado> empleados = new ArrayList<>();
-        String sql = "SELECT * FROM empleado ORDER BY id_empleado LIMIT ? OFFSET ?";
+        String sql = CONSULTA_EMPLEADOS
+                + "ORDER BY e.id_empleado LIMIT ? OFFSET ?";
 
         try (Connection con = Conexion.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -51,7 +56,7 @@ public class EmpleadoDAO {
 
     public Empleado buscarPorId(int idEmpleado) throws SQLException {
 
-        String sql = "SELECT * FROM empleado WHERE id_empleado = ?";
+        String sql = CONSULTA_EMPLEADOS + "WHERE e.id_empleado = ?";
 
         try (Connection con = Conexion.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -65,6 +70,21 @@ public class EmpleadoDAO {
             }
         }
 
+        return null;
+    }
+
+    public Empleado buscarPorId(Connection con, int idEmpleado) throws SQLException {
+        String sql = CONSULTA_EMPLEADOS + "WHERE e.id_empleado = ?";
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idEmpleado);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return convertirEmpleado(rs);
+                }
+            }
+        }
         return null;
     }
 
@@ -85,14 +105,12 @@ public class EmpleadoDAO {
         }
     }
 
-    public boolean existeUsuario(int idUsuario) throws SQLException {
+    public boolean existeDpi(Connection con, String dpi, int idExcluir) throws SQLException {
+        String sql = "SELECT 1 FROM empleado WHERE dpi = ? AND id_empleado <> ?";
 
-        String sql = "SELECT 1 FROM usuario WHERE id_usuario = ?";
-
-        try (Connection con = Conexion.obtenerConexion();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setInt(1, idUsuario);
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, dpi);
+            ps.setInt(2, idExcluir);
 
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
@@ -100,17 +118,27 @@ public class EmpleadoDAO {
         }
     }
 
-    public boolean usuarioAsignado(int idUsuario, int idExcluir)
+    public boolean existeUsername(Connection con, String username, int idUsuarioExcluir)
             throws SQLException {
+        String sql = "SELECT 1 FROM usuario WHERE username = ? AND id_usuario <> ?";
 
-        String sql = "SELECT 1 FROM empleado " +
-                "WHERE id_usuario = ? AND id_empleado <> ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, username);
+            ps.setInt(2, idUsuarioExcluir);
 
-        try (Connection con = Conexion.obtenerConexion();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
 
-            ps.setInt(1, idUsuario);
-            ps.setInt(2, idExcluir);
+    public boolean existeCorreo(Connection con, String correo, int idUsuarioExcluir)
+            throws SQLException {
+        String sql = "SELECT 1 FROM usuario WHERE correo = ? AND id_usuario <> ?";
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, correo);
+            ps.setInt(2, idUsuarioExcluir);
 
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
@@ -204,21 +232,46 @@ public class EmpleadoDAO {
         throw new SQLException("No se pudo obtener el ID del usuario");
     }
 
-    public boolean editar(int idEmpleado, PeticionEmpleado datos)
+    public boolean editar(Connection con, int idEmpleado, PeticionEmpleado datos)
             throws SQLException {
 
         String sql = "UPDATE empleado SET " +
-                "id_usuario = ?, nombres = ?, apellidos = ?, " +
-                "dpi = ?, fecha_nacimiento = ?, telefono = ?, " +
+                "nombres = ?, apellidos = ?, dpi = ?, fecha_nacimiento = ?, telefono = ?, " +
                 "direccion = ?, puesto = ?, fecha_contratacion = ?, " +
                 "salario = ? WHERE id_empleado = ?";
 
-        try (Connection con = Conexion.obtenerConexion();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
 
-            colocarDatos(ps, datos, datos.getIdUsuario());
-            ps.setInt(11, idEmpleado);
+            ps.setString(1, datos.getNombres());
+            ps.setString(2, datos.getApellidos());
+            ps.setString(3, datos.getDpi());
+            ps.setString(4, datos.getFechaNacimiento());
+            ps.setString(5, datos.getTelefono());
+            ps.setString(6, datos.getDireccion());
+            ps.setString(7, datos.getPuesto());
+            ps.setString(8, datos.getFechaContratacion());
+            ps.setBigDecimal(9, datos.getSalario());
+            ps.setInt(10, idEmpleado);
 
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean editarCuenta(Connection con, int idUsuario, String username,
+                                String correo, String password) throws SQLException {
+        String sql = password == null
+                ? "UPDATE usuario SET username = ?, correo = ? WHERE id_usuario = ?"
+                : "UPDATE usuario SET username = ?, correo = ?, password = ? WHERE id_usuario = ?";
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, username);
+            ps.setString(2, correo);
+            if (password == null) {
+                ps.setInt(3, idUsuario);
+            } else {
+                ps.setString(3, password);
+                ps.setInt(4, idUsuario);
+            }
             return ps.executeUpdate() > 0;
         }
     }
@@ -268,6 +321,8 @@ public class EmpleadoDAO {
         return new Empleado(
                 rs.getInt("id_empleado"),
                 usuario,
+                rs.getString("username"),
+                rs.getString("correo"),
                 rs.getString("nombres"),
                 rs.getString("apellidos"),
                 rs.getString("dpi"),

@@ -43,22 +43,31 @@
             />
           </div>
 
-          <div class="col-md-6 mb-3" *ngIf="idEditar === 0">
-            <label class="form-label">Contraseña</label>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">
+              {{ idEditar === 0 ? 'Contraseña' : 'Nueva contraseña (opcional)' }}
+            </label>
             <input
               type="password"
               class="form-control"
               name="password"
               [(ngModel)]="password"
-              required
+              [required]="idEditar === 0"
+              autocomplete="new-password"
             />
           </div>
 
           <div class="col-md-6 mb-3">
             <label class="form-label">Rol</label>
-            <select class="form-select" name="idRol" [(ngModel)]="idRol" required>
+            <select
+              class="form-select"
+              name="idRol"
+              [(ngModel)]="idRol"
+              [disabled]="guardando || roles.length === 0"
+              required
+            >
               <option [ngValue]="0">Selecciona un rol</option>
-              <option *ngFor="let rol of roles" [ngValue]="rol.id">
+              <option *ngFor="let rol of roles" [ngValue]="rol.idRol">
                 {{ rol.nombre }}
               </option>
             </select>
@@ -116,6 +125,7 @@
             <button
               type="button"
               class="btn btn-sm btn-warning me-2"
+              [disabled]="guardando"
               (click)="seleccionar(usuario)"
             >
               Editar
@@ -124,6 +134,7 @@
             <button
               type="button"
               class="btn btn-sm"
+              [disabled]="guardando"
               [ngClass]="usuario.estado === 'ACTIVO' ? 'btn-danger' : 'btn-success'"
               (click)="cambiarEstado(usuario)"
             >

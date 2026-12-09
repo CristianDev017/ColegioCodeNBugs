@@ -8,13 +8,17 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class UsuarioDAO {
 
     private static final String CONSULTA_USUARIOS =
             "SELECT u.id_usuario, u.id_rol, r.nombre AS rol, u.username, u.correo, u.password, u.estado "
                     + "FROM usuario u JOIN rol r ON r.id_rol = u.id_rol ";
+    private static final String FILTRO_ROLES_ADMIN =
+            "WHERE r.nombre IN ('ADMIN', 'SUPER_ADMIN') ";
 
     public Usuario buscarPorUsernameOCorreo(String valor) throws SQLException {
         String sql = CONSULTA_USUARIOS + "WHERE u.username = ? OR u.correo = ?";
@@ -44,7 +48,8 @@ public class UsuarioDAO {
 
     public List<Usuario> listar(int pagina, int tamano) throws SQLException {
         List<Usuario> usuarios = new ArrayList<>();
-        String sql = CONSULTA_USUARIOS + "ORDER BY u.id_usuario LIMIT ? OFFSET ?";
+        String sql = CONSULTA_USUARIOS + FILTRO_ROLES_ADMIN
+                + "ORDER BY u.id_usuario LIMIT ? OFFSET ?";
 
         try (Connection con = Conexion.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -61,8 +66,11 @@ public class UsuarioDAO {
     }
 
     public int contar() throws SQLException {
+        String sql = "SELECT COUNT(*) FROM usuario u "
+                + "JOIN rol r ON r.id_rol = u.id_rol "
+                + "WHERE r.nombre IN ('ADMIN', 'SUPER_ADMIN')";
         try (Connection con = Conexion.obtenerConexion();
-             PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM usuario");
+             PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             rs.next();
             return rs.getInt(1);
@@ -70,7 +78,8 @@ public class UsuarioDAO {
     }
 
     public Usuario buscarPorId(int idUsuario) throws SQLException {
-        String sql = CONSULTA_USUARIOS + "WHERE u.id_usuario = ?";
+        String sql = CONSULTA_USUARIOS + FILTRO_ROLES_ADMIN
+                + "AND u.id_usuario = ?";
 
         try (Connection con = Conexion.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -85,7 +94,8 @@ public class UsuarioDAO {
     }
 
     public Usuario buscarPorId(Connection con, int idUsuario) throws SQLException {
-        String sql = CONSULTA_USUARIOS + "WHERE u.id_usuario = ?";
+        String sql = CONSULTA_USUARIOS + FILTRO_ROLES_ADMIN
+                + "AND u.id_usuario = ?";
 
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idUsuario);
@@ -124,8 +134,9 @@ public class UsuarioDAO {
         }
     }
 
-    public boolean existeRol(int idRol) throws SQLException {
-        String sql = "SELECT id_rol FROM rol WHERE id_rol = ?";
+    public boolean esRolPermitido(int idRol) throws SQLException {
+        String sql = "SELECT id_rol FROM rol "
+                + "WHERE id_rol = ? AND nombre IN ('ADMIN', 'SUPER_ADMIN')";
 
         try (Connection con = Conexion.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -136,16 +147,38 @@ public class UsuarioDAO {
         }
     }
 
+    public List<Map<String, Object>> listarRolesPermitidos() throws SQLException {
+        List<Map<String, Object>> roles = new ArrayList<>();
+        String sql = "SELECT id_rol, nombre FROM rol "
+                + "WHERE nombre IN ('ADMIN', 'SUPER_ADMIN') ORDER BY nombre";
+
+        try (Connection con = Conexion.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Map<String, Object> rol = new LinkedHashMap<>();
+                rol.put("idRol", rs.getInt("id_rol"));
+                rol.put("nombre", rs.getString("nombre"));
+                roles.add(rol);
+            }
+        }
+        return roles;
+    }
+
     public void crear(int idRol, String username, String correo, String password) throws SQLException {
-        String sql = "INSERT INTO usuario (id_rol, username, correo, password) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO usuario (id_rol, username, correo, password) "
+                + "SELECT r.id_rol, ?, ?, ? FROM rol r "
+                + "WHERE r.id_rol = ? AND r.nombre IN ('ADMIN', 'SUPER_ADMIN')";
 
         try (Connection con = Conexion.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, idRol);
-            ps.setString(2, username);
-            ps.setString(3, correo);
-            ps.setString(4, password);
-            ps.executeUpdate();
+            ps.setString(1, username);
+            ps.setString(2, correo);
+            ps.setString(3, password);
+            ps.setInt(4, idRol);
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("El rol no esta permitido para esta gestion");
+            }
         }
     }
 
@@ -171,7 +204,12 @@ public class UsuarioDAO {
     }
 
     public boolean editar(int idUsuario, int idRol, String username, String correo) throws SQLException {
-        String sql = "UPDATE usuario SET id_rol = ?, username = ?, correo = ? WHERE id_usuario = ?";
+        String sql = "UPDATE usuario SET id_rol = ?, username = ?, correo = ? "
+                + "WHERE id_usuario = ? "
+                + "AND id_rol IN (SELECT id_rol FROM rol "
+                + "WHERE nombre IN ('ADMIN', 'SUPER_ADMIN')) "
+                + "AND EXISTS (SELECT 1 FROM rol r WHERE r.id_rol = ? "
+                + "AND r.nombre IN ('ADMIN', 'SUPER_ADMIN'))";
 
         try (Connection con = Conexion.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -179,27 +217,51 @@ public class UsuarioDAO {
             ps.setString(2, username);
             ps.setString(3, correo);
             ps.setInt(4, idUsuario);
+            ps.setInt(5, idRol);
 
             return ps.executeUpdate() > 0;
         }
     }
 
-    public boolean editar(Connection con, int idUsuario, int idRol, String username, String correo)
+    public boolean editar(Connection con, int idUsuario, int idRol, String username,
+                          String correo, String password)
             throws SQLException {
-        String sql = "UPDATE usuario SET id_rol = ?, username = ?, correo = ? WHERE id_usuario = ?";
+        String sql;
+        if (password == null) {
+            sql = "UPDATE usuario SET id_rol = ?, username = ?, correo = ? "
+                    + "WHERE id_usuario = ? "
+                    + "AND id_rol IN (SELECT id_rol FROM rol "
+                    + "WHERE nombre IN ('ADMIN', 'SUPER_ADMIN')) "
+                    + "AND EXISTS (SELECT 1 FROM rol r WHERE r.id_rol = ? "
+                    + "AND r.nombre IN ('ADMIN', 'SUPER_ADMIN'))";
+        } else {
+            sql = "UPDATE usuario SET id_rol = ?, username = ?, correo = ?, password = ? "
+                    + "WHERE id_usuario = ? "
+                    + "AND id_rol IN (SELECT id_rol FROM rol "
+                    + "WHERE nombre IN ('ADMIN', 'SUPER_ADMIN')) "
+                    + "AND EXISTS (SELECT 1 FROM rol r WHERE r.id_rol = ? "
+                    + "AND r.nombre IN ('ADMIN', 'SUPER_ADMIN'))";
+        }
 
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idRol);
             ps.setString(2, username);
             ps.setString(3, correo);
-            ps.setInt(4, idUsuario);
+            int index = 4;
+            if (password != null) {
+                ps.setString(index++, password);
+            }
+            ps.setInt(index++, idUsuario);
+            ps.setInt(index, idRol);
 
             return ps.executeUpdate() > 0;
         }
     }
 
     public boolean cambiarEstado(int idUsuario, String estado) throws SQLException {
-        String sql = "UPDATE usuario SET estado = ? WHERE id_usuario = ?";
+        String sql = "UPDATE usuario SET estado = ? WHERE id_usuario = ? "
+                + "AND id_rol IN (SELECT id_rol FROM rol "
+                + "WHERE nombre IN ('ADMIN', 'SUPER_ADMIN'))";
 
         try (Connection con = Conexion.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -211,7 +273,9 @@ public class UsuarioDAO {
     }
 
     public boolean cambiarEstado(Connection con, int idUsuario, String estado) throws SQLException {
-        String sql = "UPDATE usuario SET estado = ? WHERE id_usuario = ?";
+        String sql = "UPDATE usuario SET estado = ? WHERE id_usuario = ? "
+                + "AND id_rol IN (SELECT id_rol FROM rol "
+                + "WHERE nombre IN ('ADMIN', 'SUPER_ADMIN'))";
 
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, estado);

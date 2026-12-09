@@ -6,6 +6,7 @@ public class PeticionEditarUsuario {
 
     private String username;
     private String correo;
+    private String password;
     private int idRol;
 
     public String getUsername() {
@@ -14,6 +15,10 @@ public class PeticionEditarUsuario {
 
     public String getCorreo() {
         return correo;
+    }
+
+    public String getPassword() {
+        return password;
     }
 
     public int getIdRol() {
@@ -45,6 +50,10 @@ public class PeticionEditarUsuario {
 
         if (idRol <= 0) {
             throw new DatosInvalidosException("Selecciona un rol");
+        }
+
+        if (password == null || password.isBlank()) {
+            password = null;
         }
     }
 }

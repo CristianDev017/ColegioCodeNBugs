@@ -66,6 +66,11 @@ public class UsuarioServlet extends HttpServlet {
                 return;
             }
 
+            if (ruta.equals("/roles")) {
+                Json.escribir(response, 200, service.listarRolesPermitidos());
+                return;
+            }
+
             if (!ruta.matches("/\\d+")) {
                 Json.error(response, 404, "Ruta no encontrada");
                 return;

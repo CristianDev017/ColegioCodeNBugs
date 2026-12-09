@@ -1,7 +1,12 @@
 
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Usuario, PeticionUsuario, PeticionEditarUsuario } from '../models/usuarios';
+import {
+  Usuario,
+  RolUsuario,
+  PeticionUsuario,
+  PeticionEditarUsuario
+} from '../models/usuarios';
 
 @Injectable({
   providedIn: 'root'
@@ -32,6 +37,12 @@ export class Usuarios {
         pagina: String(pagina),
         tamano: String(tamano)
       }
+    });
+  }
+
+  listarRoles() {
+    return this.http.get<RolUsuario[]>(`${this.url}/roles`, {
+      headers: this.obtenerHeaders()
     });
   }
 

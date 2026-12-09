@@ -1,6 +1,7 @@
 
 package colegio.services;
 
+import colegio.conexion.Conexion;
 import colegio.dao.EmpleadoDAO;
 import colegio.dto.PeticionEmpleado;
 import colegio.exception.ConflictoException;
@@ -8,7 +9,10 @@ import colegio.exception.DatosInvalidosException;
 import colegio.exception.NoEncontradoException;
 import colegio.model.Empleado;
 
+import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Base64;
 import java.util.List;
 
 public class EmpleadoService {
@@ -58,8 +62,8 @@ public class EmpleadoService {
             );
         }
 
-        boolean crearCuenta = !datos.getPuesto().equals("Limpieza")
-                || datos.tieneCuenta();
+        boolean crearCuenta = !datos.getPuesto().equals("Administrativo")
+                && (!datos.getPuesto().equals("Limpieza") || datos.tieneCuenta());
 
         String rol = null;
 
@@ -84,15 +88,66 @@ public class EmpleadoService {
             throws SQLException, DatosInvalidosException,
             NoEncontradoException, ConflictoException {
 
-        buscarPorId(idEmpleado);
-        validarEdicion(datos, idEmpleado);
+        if (idEmpleado <= 0) {
+            throw new DatosInvalidosException("ID de empleado invalido");
+        }
+        if (datos == null) {
+            throw new DatosInvalidosException(
+                    "Debes ingresar los datos del empleado"
+            );
+        }
+        datos.validar();
 
-        try {
-            dao.editar(idEmpleado, datos);
+        try (Connection con = Conexion.obtenerConexion()) {
+            con.setAutoCommit(false);
+
+            try {
+                Empleado empleado = dao.buscarPorId(con, idEmpleado);
+                if (empleado == null) {
+                    throw new NoEncontradoException("Empleado no encontrado");
+                }
+
+                if (dao.existeDpi(con, datos.getDpi(), idEmpleado)) {
+                    throw new ConflictoException(
+                            "Ya existe un empleado con ese DPI"
+                    );
+                }
+
+                if (empleado.getIdUsuario() != null) {
+                    datos.validarCuentaEdicion();
+
+                    if (dao.existeUsername(con, datos.getUsername(), empleado.getIdUsuario())) {
+                        throw new ConflictoException(
+                                "El nombre de usuario ya esta registrado"
+                        );
+                    }
+                    if (dao.existeCorreo(con, datos.getCorreo(), empleado.getIdUsuario())) {
+                        throw new ConflictoException(
+                                "El correo ya esta registrado"
+                        );
+                    }
+
+                    String password = datos.getPassword() == null
+                            || datos.getPassword().isBlank()
+                            ? null
+                            : Base64.getEncoder().encodeToString(
+                            datos.getPassword().getBytes(StandardCharsets.UTF_8));
+                    dao.editarCuenta(con, empleado.getIdUsuario(),
+                            datos.getUsername(), datos.getCorreo(), password);
+                }
+
+                dao.editar(con, idEmpleado, datos);
+                con.commit();
+
+            } catch (SQLException | DatosInvalidosException
+                     | NoEncontradoException | ConflictoException e) {
+                con.rollback();
+                throw e;
+            }
         } catch (SQLException e) {
             if (e.getErrorCode() == 1062) {
                 throw new ConflictoException(
-                        "El DPI o usuario ya esta registrado"
+                        "El DPI, usuario o correo ya esta registrado"
                 );
             }
             throw e;
@@ -121,44 +176,9 @@ public class EmpleadoService {
             case "Secretaría" -> "SECRETARIA";
             case "Biblioteca" -> "BIBLIOTECARIO";
             case "Mantenimiento", "Limpieza" -> "MANTENIMIENTO";
-            case "Administrativo" -> "ADMIN";
             default -> throw new DatosInvalidosException(
                     "No existe un rol para ese puesto"
             );
         };
-    }
-
-    private void validarEdicion(PeticionEmpleado datos, int idExcluir)
-            throws SQLException, DatosInvalidosException,
-            ConflictoException {
-
-        if (datos == null) {
-            throw new DatosInvalidosException(
-                    "Debes ingresar los datos del empleado"
-            );
-        }
-
-        datos.validar();
-
-        if (dao.existeDpi(datos.getDpi(), idExcluir)) {
-            throw new ConflictoException(
-                    "Ya existe un empleado con ese DPI"
-            );
-        }
-
-        if (datos.getIdUsuario() != null) {
-
-            if (!dao.existeUsuario(datos.getIdUsuario())) {
-                throw new DatosInvalidosException(
-                        "El usuario seleccionado no existe"
-                );
-            }
-
-            if (dao.usuarioAsignado(datos.getIdUsuario(), idExcluir)) {
-                throw new ConflictoException(
-                        "El usuario ya esta asignado a otro empleado"
-                );
-            }
-        }
     }
 }

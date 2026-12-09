@@ -17,6 +17,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 
 public class UsuarioService {
 
@@ -34,6 +35,10 @@ public class UsuarioService {
 
     public int contar() throws SQLException {
         return dao.contar();
+    }
+
+    public List<Map<String, Object>> listarRolesPermitidos() throws SQLException {
+        return dao.listarRolesPermitidos();
     }
 
     public RespuestaUsuario buscarPorId(int idUsuario)
@@ -54,8 +59,8 @@ public class UsuarioService {
             throws SQLException, DatosInvalidosException, ConflictoException {
         datos.validar();
 
-        if (!dao.existeRol(datos.getIdRol())) {
-            throw new DatosInvalidosException("El rol no existe");
+        if (!dao.esRolPermitido(datos.getIdRol())) {
+            throw new DatosInvalidosException("El rol no esta permitido");
         }
 
         if (dao.existeUsername(datos.getUsername(), 0)) {
@@ -91,8 +96,8 @@ public class UsuarioService {
                     throw new NoEncontradoException("Usuario no encontrado");
                 }
 
-                if (!dao.existeRol(datos.getIdRol())) {
-                    throw new DatosInvalidosException("El rol no existe");
+                if (!dao.esRolPermitido(datos.getIdRol())) {
+                    throw new DatosInvalidosException("El rol no esta permitido");
                 }
 
                 if (dao.existeUsername(datos.getUsername(), idUsuario)) {
@@ -109,8 +114,12 @@ public class UsuarioService {
                     throw new ConflictoException("No puedes quitar el ultimo super admin");
                 }
 
+                String password = datos.getPassword() == null ? null
+                        : Base64.getEncoder().encodeToString(
+                        datos.getPassword().getBytes(StandardCharsets.UTF_8));
+
                 dao.editar(con, idUsuario, datos.getIdRol(),
-                        datos.getUsername(), datos.getCorreo());
+                        datos.getUsername(), datos.getCorreo(), password);
 
                 con.commit();
 

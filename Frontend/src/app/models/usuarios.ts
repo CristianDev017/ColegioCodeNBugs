@@ -8,6 +8,11 @@ export interface Usuario {
   estado: string;
 }
 
+export interface RolUsuario {
+  idRol: number;
+  nombre: string;
+}
+
 export interface PeticionUsuario {
   username: string;
   correo: string;
@@ -19,4 +24,5 @@ export interface PeticionEditarUsuario {
   username: string;
   correo: string;
   idRol: number;
+  password?: string;
 }
